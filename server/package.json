@@ -1,0 +1,19 @@
+{
+  "name": "diaoban-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "雕版 · 千年刻痕 —— AI 师傅点评接口（Express 单文件，转发 DeepSeek）",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "diaoban-qiannian-kehen": "file:..",
+    "express": "^5.1.0"
+  }
+}

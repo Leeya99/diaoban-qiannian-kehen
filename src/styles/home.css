@@ -1,0 +1,600 @@
+/* ============================================================
+   首页（step-3 · v2.3）：整幅水墨背景画 + 整屏墨晕开场 + 四卷入口
+   依据 design.md 3.4.4 / 3.4.5 / 3.4.8、第四节 L1
+   ============================================================ */
+
+/* —— 首屏：通栏 100vw 水墨背景画，上半留白放题名 —— */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  min-height: calc(100vh - var(--header-h));
+  padding-block: clamp(14px, 2.6vh, 30px) clamp(96px, 20vh, 180px);
+  background-color: var(--paper-100);
+}
+
+/* 背景画单层：桌面按视口高度整幅铺开（层高 = 视口高，层宽随画面比例），
+   低矮窗口也不会裁掉晾纸架与刻工，题名所在的顶部留白始终完整；
+   羽化蒙版作用在画面层自身的左右边缘（各 10%），让旧纸边自然融进宣纸底 */
+.home-hero {
+  overflow: hidden;
+}
+
+.home-hero__art {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 0;
+  height: 100%;
+  aspect-ratio: 1536 / 940;
+  transform: translateX(-50%);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+/* 画面顶边很浅地融进纸色，不留一道横缝 */
+.home-hero::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  height: clamp(28px, 5vh, 56px);
+  background: linear-gradient(180deg, var(--paper-100) 0%, rgba(242, 234, 218, 0) 100%);
+  pointer-events: none;
+}
+
+/* 底部渐隐到宣纸色，接住下面的四卷入口，不留一道生硬的分界线 */
+.home-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: clamp(56px, 9vh, 104px);
+  background: linear-gradient(180deg, rgba(242, 234, 218, 0) 0%, rgba(242, 234, 218, 0.86) 76%, var(--paper-100) 100%);
+  pointer-events: none;
+}
+
+.home-hero__inner {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto minmax(280px, 400px);
+  align-items: start;
+  justify-content: start;
+  column-gap: clamp(30px, 4.4vw, 64px);
+  row-gap: 24px;
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* 竖排题名（中文）：整列缩进画面顶部素纸留白，与山峦、晾纸架不重叠 */
+.home-hero__title {
+  writing-mode: vertical-rl;
+  font-size: clamp(25px, 2.25vw, 36px);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--ink-900);
+  padding-left: 14px;
+  border-left: 1px solid rgba(58, 52, 44, 0.6);
+  max-height: none;
+  user-select: none;
+  transition: border-color 560ms var(--ease-soft);
+}
+
+/* 开场未出墨时，题名旁的竖线也先隐去 */
+.home-hero.is-waiting .home-hero__title {
+  border-left-color: transparent;
+}
+
+.home-hero__char,
+.home-hero__dot {
+  display: inline-block;
+  transition:
+    opacity 560ms var(--ease-soft),
+    transform 560ms var(--ease-soft),
+    filter 560ms var(--ease-soft);
+}
+
+.home-hero__dot {
+  font-size: 0.56em;
+  color: var(--ink-500);
+}
+
+/* 开场未出墨时：题名与文案暂隐，等 onReveal 逐字落下 */
+.home-hero.is-waiting .home-hero__char,
+.home-hero.is-waiting .home-hero__dot {
+  opacity: 0;
+  transform: translateY(-10px);
+  filter: blur(3px);
+  transition: none;
+}
+
+.home-hero__copy {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  max-width: 400px;
+  padding-top: clamp(2px, 0.8vh, 8px);
+  transition:
+    opacity 720ms var(--ease-soft) 180ms,
+    transform 720ms var(--ease-soft) 180ms;
+}
+
+.home-hero.is-waiting .home-hero__copy {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: none;
+}
+
+.home-hero__kicker {
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  color: var(--ink-500);
+  text-transform: uppercase;
+}
+
+.home-hero__lead {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2vw, 27px);
+  line-height: 1.75;
+  letter-spacing: 0.08em;
+  color: var(--ink-900);
+}
+
+html[lang="zh-CN"] .home-hero__lead {
+  font-weight: 400;
+}
+
+.home-hero__lead-line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* 有存档时：从首页直接接着做（step-7） */
+.home-resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  margin-top: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink-900);
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--ink-900);
+  border-radius: 999px;
+  transition:
+    background var(--dur-hover) var(--ease-soft),
+    color var(--dur-hover) var(--ease-soft);
+}
+
+.home-resume:hover {
+  background: var(--ink-900);
+  color: var(--paper-100);
+}
+
+.home-resume i {
+  font-style: normal;
+}
+
+/* —— 整屏墨晕开场（OpeningBloom）：盖在背景画上、题名之下 —— */
+.opening {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.opening__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 减少动态效果：宣纸色蒙版轻柔淡出，不播墨滴与墨晕 */
+.opening--calm {
+  pointer-events: none;
+}
+
+.opening__veil {
+  position: absolute;
+  inset: 0;
+  background: var(--paper-100);
+  animation: openingCalm 700ms var(--ease-soft) both;
+}
+
+@keyframes openingCalm {
+  0% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.opening__skip {
+  position: absolute;
+  top: clamp(16px, 3.2vh, 28px);
+  right: clamp(16px, 3.6vw, 48px);
+  z-index: 1;
+  padding: 6px 2px;
+  pointer-events: auto;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--ink-500);
+  border-bottom: 1px solid rgba(58, 52, 44, 0.35);
+  transition:
+    color var(--dur-hover) var(--ease-soft),
+    border-color var(--dur-hover) var(--ease-soft);
+}
+
+.opening__skip:hover {
+  color: var(--ink-900);
+  border-color: var(--ink-900);
+}
+
+/* 首屏右上角的入卷提示：竖排小字 + 一小段竖线，像画上的题签；开场结束后淡入 */
+.home-hero__scroll {
+  position: absolute;
+  top: clamp(104px, 14vh, 132px);
+  right: clamp(22px, 4vw, 58px);
+  z-index: 3;
+  writing-mode: vertical-rl;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  color: var(--ink-500);
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity 900ms var(--ease-soft) 520ms;
+}
+
+.home-hero.is-waiting .home-hero__scroll {
+  opacity: 0;
+  transition: none;
+}
+
+.home-hero__scroll::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -44px;
+  width: 1px;
+  height: 32px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+/* 英文：不竖排，改成右对齐的小号大写字母，上面仍挂一段短竖线 */
+html[lang="en"] .home-hero__scroll {
+  writing-mode: horizontal-tb;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* —— 四卷入口 —— */
+.home-volumes {
+  padding-block: clamp(40px, 6vw, 84px) 0;
+}
+
+.home-volumes__head {
+  display: grid;
+  gap: 10px;
+  max-width: 660px;
+  margin-bottom: clamp(24px, 4vw, 40px);
+}
+
+.home-volumes__kicker {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: var(--ink-500);
+  text-transform: uppercase;
+}
+
+.home-volumes__title {
+  font-size: var(--fs-h1);
+  letter-spacing: 0.12em;
+}
+
+.home-volumes__lead {
+  margin-top: 4px;
+  color: var(--ink-700);
+  font-size: 14px;
+  line-height: 1.9;
+  max-width: 46em;
+}
+
+.home-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.entry-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 252px;
+  padding: 20px 18px 18px;
+  color: var(--ink-900);
+  text-decoration: none;
+  background: linear-gradient(180deg, rgba(242, 234, 218, 0.9), rgba(228, 216, 192, 0.72));
+  border: 1px solid rgba(58, 52, 44, 0.16);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  isolation: isolate;
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 620ms var(--ease-soft) calc(var(--i) * 90ms),
+    translate 620ms var(--ease-soft) calc(var(--i) * 90ms),
+    transform var(--dur-hover) var(--ease-soft),
+    box-shadow var(--dur-hover) var(--ease-soft),
+    border-color var(--dur-hover) var(--ease-soft);
+}
+
+.home-cards.is-shown .entry-card {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.home-cards.is-shown .entry-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(58, 52, 44, 0.34);
+  box-shadow: var(--shadow-soft);
+}
+
+/* hover 墨晕：径向渐变，轻微，240ms */
+.entry-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -34%;
+  right: -26%;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(58, 52, 44, 0.14), rgba(58, 52, 44, 0) 68%);
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease-soft);
+}
+
+.entry-card:hover::before {
+  opacity: 1;
+}
+
+.entry-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.entry-card__idx {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--ink-500);
+  padding-top: 4px;
+}
+
+.entry-card__icon {
+  color: var(--ink-700);
+  opacity: 0.9;
+}
+
+.entry-card__icon svg {
+  width: 44px;
+  height: 44px;
+}
+
+.entry-card__title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+  color: var(--ink-900);
+}
+
+html[lang="en"] .entry-card__title {
+  font-style: italic;
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: 0.01em;
+}
+
+.entry-card__desc {
+  display: block;
+  flex: 1;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(58, 52, 44, 0.12);
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: var(--ink-700);
+  text-wrap: pretty;
+}
+
+.entry-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--ink-700);
+}
+
+.entry-card__more i {
+  font-style: normal;
+  transition: transform var(--dur-hover) var(--ease-soft);
+}
+
+.entry-card:hover .entry-card__more i {
+  transform: translateX(4px);
+}
+
+/* —— 英文首屏：左上大标题（横排斜体）· 其下短文；背景画同中文 —— */
+@media (min-width: 961px) {
+  html[lang="en"] .home-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    row-gap: 22px;
+  }
+
+  html[lang="en"] .home-hero__title {
+    writing-mode: horizontal-tb;
+    font-size: clamp(32px, 3.4vw, 50px);
+    line-height: 1.05;
+    letter-spacing: -0.005em;
+    padding-left: 0;
+    border-left: 0;
+    max-height: none;
+    max-width: 9.4em;
+  }
+
+  html[lang="en"] .home-hero__copy {
+    max-width: 34em;
+    gap: 12px;
+    padding-top: 2px;
+  }
+
+  html[lang="en"] .home-hero__kicker {
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    white-space: nowrap;
+  }
+
+  html[lang="en"] .home-hero__lead {
+    font-family: var(--font-body-en);
+    font-size: 19px;
+    line-height: 1.72;
+    letter-spacing: 0.005em;
+  }
+
+  html[lang="en"] .home-volumes__title {
+    letter-spacing: 0.01em;
+  }
+}
+
+/* —— 响应式 —— */
+@media (max-width: 1100px) {
+  .home-hero__scroll {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .home-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .entry-card {
+    min-height: 220px;
+  }
+}
+
+@media (max-width: 960px) {
+  /* 窄屏：背景画按整幅宽度铺在页脚（像一幅手卷），上方留纸给题名 */
+  .home-hero {
+    min-height: calc(100vh - var(--header-h));
+    padding-block: 28px calc(61.2vw + 26px);
+  }
+
+  .home-hero__art {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1536 / 940;
+    transform: none;
+    background-size: 100% 100%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 100%);
+  }
+
+  .home-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 22px;
+  }
+
+  .home-hero__title {
+    writing-mode: horizontal-tb;
+    font-size: var(--fs-hero);
+    letter-spacing: 0.14em;
+    padding-left: 0;
+    padding-bottom: 14px;
+    border-left: 0;
+    border-bottom: 1px solid rgba(58, 52, 44, 0.5);
+    max-height: none;
+  }
+
+  html[lang="en"] .home-hero__title {
+    font-size: clamp(38px, 8.4vw, 52px);
+    letter-spacing: -0.005em;
+  }
+
+  .home-hero__copy {
+    max-width: 36em;
+  }
+}
+
+/* 手机上底部有一条固定导航（--mobile-bar-h），把背景画整体抬到底栏上方 */
+@media (max-width: 767px) {
+  .home-hero {
+    padding-bottom: calc(61.2vw + var(--mobile-bar-h) + 32px);
+  }
+
+  .home-hero__art {
+    bottom: var(--mobile-bar-h);
+  }
+
+  /* 渐隐层跟着提到画的下缘，把画面底边融进纸色 */
+  .home-hero::after {
+    bottom: var(--mobile-bar-h);
+    height: 46px;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .entry-card {
+    min-height: 0;
+    padding: 18px 16px 16px;
+  }
+
+  .entry-card__title {
+    font-size: 22px;
+  }
+
+  .entry-card__icon svg {
+    width: 38px;
+    height: 38px;
+  }
+}

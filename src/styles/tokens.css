@@ -1,0 +1,107 @@
+/* ============================================================
+   设计令牌 —— 来源：design.md 3.4 视觉规范
+   原则：只用墨、纸、朱三方颜色，木色作过渡，青灰作极少量点缀
+   ============================================================ */
+:root {
+  /* —— 色彩 —— */
+  --ink-900: #1a1714; /* 主文字、刻痕、深色底 */
+  --ink-700: #3a342c; /* 次级标题、边框 */
+  --ink-500: #6b6155; /* 辅助文字 */
+  --paper-100: #f2eada; /* 页面底色（宣纸） */
+  --paper-200: #e4d8c0; /* 卡片底、分区背景 */
+  --paper-300: #d2c3a6; /* 旧绢色，用于分隔与阴影 */
+  --cinnabar: #a83a2c; /* 印章、强调（全站唯一亮色，一屏 ≤2 处） */
+  --wood: #7a5638; /* 木版、木纹、实践模块主色 */
+  --jade: #4e6b62; /* 青灰，仅用于「已完成」状态 */
+
+  /* —— 字体（自托管开源字库，OFL 许可；unicode-range 分片按需下载） ——
+     中文：标题用马善政毛笔楷书（古风、有笔锋），正文用霞鹜文楷（楷体书卷气、屏幕可读）
+     英文：标题用 Cormorant Garamond 斜体，正文用 EB Garamond（仿参考站点「千年调」） */
+  --font-display-zh: "Ma Shan Zheng", "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif;
+  --font-body-zh: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
+  --font-display-en: "Cormorant Garamond", "LXGW WenKai Screen", Georgia, "Times New Roman", serif;
+  --font-body-en: "EB Garamond", "LXGW WenKai Screen", Georgia, "Times New Roman", serif;
+
+  /* 当前生效字族：由 html[lang] 切换 */
+  --font-display: var(--font-display-zh);
+  --font-body: var(--font-body-zh);
+
+  /* —— 字号阶梯（桌面） —— */
+  --fs-hero: 56px;
+  --fs-h1: 32px;
+  --fs-h2: 20px;
+  --fs-body: 15px;
+  --fs-small: 13px;
+
+  /* —— 行高与字距 —— */
+  --lh-body: 1.85;
+  --lh-tight: 1.3;
+  --ls-title: 0.08em;
+  --ls-body: 0.02em;
+
+  /* —— 间距 —— */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --space-9: 96px;
+
+  /* —— 形状与阴影 —— */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --shadow-soft: 0 6px 24px rgba(26, 23, 20, 0.08);
+  --shadow-lift: 0 12px 36px rgba(26, 23, 20, 0.12);
+  --border-hair: 1px solid var(--paper-300);
+
+  /* —— 动效：宁可慢半拍，不要「弹」 —— */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-hover: 240ms;
+  --dur-page: 480ms;
+  --dur-enter: 720ms;
+  --dur-enter-long: 900ms;
+
+  /* —— 布局 —— */
+  --header-h: 64px;
+  --mobile-bar-h: 52px;
+  --content-max: 1180px;
+  --gutter: 24px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fs-hero: 36px;
+    --fs-h1: 26px;
+    --fs-h2: 17px;
+    --fs-body: 14px;
+    --fs-small: 13px;
+    --header-h: 56px;
+    --gutter: 16px;
+  }
+}
+
+/* —— 英文界面：换字族、放开字距、字号略放大（衬线拉丁字比汉字显小） —— */
+html[lang="en"] {
+  --font-display: var(--font-display-en);
+  --font-body: var(--font-body-en);
+  --fs-hero: 64px;
+  --fs-h1: 40px;
+  --fs-h2: 22px;
+  --fs-body: 16px;
+  --lh-body: 1.72;
+  --ls-title: 0.01em;
+  --ls-body: 0.005em;
+}
+
+@media (max-width: 767px) {
+  html[lang="en"] {
+    --fs-hero: 40px;
+    --fs-h1: 29px;
+    --fs-h2: 19px;
+    --fs-body: 15px;
+  }
+}

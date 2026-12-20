@@ -1,0 +1,403 @@
+/* ============================================================
+   转场与进场动效（v2.9）
+   · 金鱼木版水印转场（GoldfishTransition）：仅进入四卷时播放。
+     约 5.75 秒的"进度条"：淡墨起稿 → 赭石染尾 → 朱砂自鱼头缓缓染遍整鱼
+     → 落回成品 → 蒙层自中心缓缓晕开、露出下一页；顶部朱砂进度线同步走完。
+     减少动效（.gf--calm）下保留同一条时间线，仅去掉卡片缩放入场（改纯淡入）。
+   · 内容页进场：页首逐项浮现，内容稍后跟上
+   ============================================================ */
+
+/* 各色版晕染半径（百分比，相对各版渐变的 farthest-corner 半径）；
+   由 gfBloomInk / gfBloomOchre / gfBloomZhu / gfBloomDye 分别驱动 */
+@property --gf-bloom {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 160%;
+}
+
+/* 收尾晕染：透明圆心半径（px），由 gfBloomOut 驱动 */
+@property --gf-open {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: -260px;
+}
+
+/* —— 金鱼木版水印转场 —— */
+.gf {
+  /* 晕染专用的慢速缓动：起笔略缓、中段舒展、收尾轻落 */
+  --gf-ease: cubic-bezier(0.33, 0.08, 0.28, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: clamp(18px, 4vh, 44px) var(--gutter) clamp(16px, 3.5vh, 30px);
+  background:
+    radial-gradient(120% 100% at 50% 38%, #f7f1e3 0%, #efe7d5 58%, #e5d9c0 100%);
+  color: var(--ink-900);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* 收尾晕染：蒙版中心先透明、软边向外扩开，缓缓露出下一页 */
+  --gf-open: -22vmax;
+  -webkit-mask-image: radial-gradient(circle at 50% 46%, transparent var(--gf-open, -260px), #000 calc(var(--gf-open, -260px) + 22vmax));
+  mask-image: radial-gradient(circle at 50% 46%, transparent var(--gf-open, -260px), #000 calc(var(--gf-open, -260px) + 22vmax));
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: gfBloomOut 860ms var(--gf-ease) 4860ms both;
+}
+
+/* 顶部进度线（本页跳转的进度条） */
+.gf__progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(58, 52, 44, 0.1);
+  overflow: hidden;
+  animation: gfFrameOut 420ms var(--gf-ease) 4560ms both;
+}
+
+.gf__progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #3a342c 0%, #7d3a26 45%, #a63622 100%);
+  animation: gfProgress 4560ms linear both;
+}
+
+.gf__frame {
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2.2vh, 24px);
+  width: min(92vw, 640px);
+  animation: gfFrameOut 420ms var(--gf-ease) 4560ms both;
+}
+
+.gf__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.24em;
+  color: var(--ink-500);
+  text-transform: uppercase;
+}
+
+.gf__kicker-dot {
+  opacity: 0.5;
+}
+
+.gf__sheet {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 560 / 360;
+  background: #f8f2e3;
+  border: 1px solid rgba(58, 52, 44, 0.16);
+  border-radius: 2px;
+  box-shadow:
+    0 24px 48px -30px rgba(40, 32, 22, 0.5),
+    inset 0 0 42px rgba(196, 176, 138, 0.22);
+  overflow: hidden;
+  animation: gfSheetIn 460ms var(--ease-soft) both;
+}
+
+.gf__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.gf__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 一、淡墨起稿：自鱼身中部晕开 */
+.gf__layer--ink {
+  -webkit-mask-image: radial-gradient(circle at 44% 40%, #000 var(--gf-bloom, 160%), transparent calc(var(--gf-bloom, 160%) + 20%));
+  mask-image: radial-gradient(circle at 44% 40%, #000 var(--gf-bloom, 160%), transparent calc(var(--gf-bloom, 160%) + 20%));
+  animation: gfBloomInk 1300ms var(--gf-ease) 230ms both;
+}
+
+/* 二、赭石染尾：自尾部晕开 */
+.gf__layer--ochre {
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(circle at 60% 58%, #000 var(--gf-bloom, 160%), transparent calc(var(--gf-bloom, 160%) + 20%));
+  mask-image: radial-gradient(circle at 60% 58%, #000 var(--gf-bloom, 160%), transparent calc(var(--gf-bloom, 160%) + 20%));
+  animation: gfBloomOchre 1380ms var(--gf-ease) 1320ms both;
+}
+
+/* 三、朱砂鱼头：自鱼头晕开 */
+.gf__layer--zhu {
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(circle at 35% 34%, #000 var(--gf-bloom, 160%), transparent calc(var(--gf-bloom, 160%) + 18%));
+  mask-image: radial-gradient(circle at 35% 34%, #000 var(--gf-bloom, 160%), transparent calc(var(--gf-bloom, 160%) + 18%));
+  animation: gfBloomZhu 1250ms var(--gf-ease) 2100ms both;
+}
+
+/* 染：朱砂自鱼头缓缓染遍整条鱼，随后淡出、落回成品 */
+.gf__layer--dye {
+  -webkit-mask-image: radial-gradient(circle at 34% 34%, #000 var(--gf-bloom, 160%), transparent calc(var(--gf-bloom, 160%) + 20%));
+  mask-image: radial-gradient(circle at 34% 34%, #000 var(--gf-bloom, 160%), transparent calc(var(--gf-bloom, 160%) + 20%));
+  animation:
+    gfBloomDye 1650ms var(--gf-ease) 2100ms both,
+    gfDyeOut 680ms var(--gf-ease) 3780ms forwards;
+}
+
+.gf__plates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px clamp(14px, 3vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  line-height: 1.6;
+  letter-spacing: 0.14em;
+  color: var(--ink-700);
+}
+
+.gf__plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  opacity: 0.3;
+}
+
+.gf__plate--ink {
+  animation: gfPlate 560ms var(--ease-soft) 210ms both;
+}
+
+.gf__plate--ochre {
+  animation: gfPlate 560ms var(--ease-soft) 1290ms both;
+}
+
+.gf__plate--zhu {
+  animation: gfPlate 560ms var(--ease-soft) 2090ms both;
+}
+
+.gf__plate-no {
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.gf__plate--ink .gf__plate-no {
+  color: var(--ink-900);
+}
+
+.gf__plate--ochre .gf__plate-no {
+  color: #a5621f;
+}
+
+.gf__plate--zhu .gf__plate-no {
+  color: #a63622;
+}
+
+.gf__hint {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  letter-spacing: 0.24em;
+  color: var(--ink-500);
+  opacity: 0.85;
+  animation: gfFrameOut 420ms var(--gf-ease) 4560ms both;
+}
+
+@keyframes gfFrameOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes gfSheetIn {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes gfProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes gfBloomInk {
+  from {
+    --gf-bloom: -22%;
+  }
+  to {
+    --gf-bloom: 82%;
+  }
+}
+
+@keyframes gfBloomOchre {
+  from {
+    --gf-bloom: -22%;
+  }
+  to {
+    --gf-bloom: 68%;
+  }
+}
+
+@keyframes gfBloomZhu {
+  from {
+    --gf-bloom: -20%;
+  }
+  to {
+    --gf-bloom: 52%;
+  }
+}
+
+@keyframes gfBloomDye {
+  from {
+    --gf-bloom: -22%;
+  }
+  to {
+    --gf-bloom: 92%;
+  }
+}
+
+@keyframes gfDyeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes gfPlate {
+  0% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.82;
+  }
+}
+
+@keyframes gfBloomOut {
+  0% {
+    --gf-open: -22vmax;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    --gf-open: 68vmax;
+    opacity: 0;
+  }
+}
+
+/* 减少动态效果（v2.9）：
+   完整保留 5.75 秒的进度条与「淡墨起稿 → 赭石染尾 → 朱砂自鱼头染遍整鱼 →
+   落回成品 → 中心晕开」时间线（不再跳成成品静帧一闪而过），仅弱化动效：
+   卡片不做缩放入场，改为纯淡入，其余为柔和的色版晕染与淡出，无位移、无缩放。 */
+.gf--calm .gf__sheet {
+  animation-name: gfSheetFade;
+}
+
+@keyframes gfSheetFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .gf__kicker {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .gf__plates {
+    gap: 6px 12px;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* —— 内容页进场（首屏直接打开或从非四卷页面进入时；逐项浮现） —— */
+@keyframes pageRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page--enter .page-head > * {
+  animation: pageRise 620ms var(--ease-soft) backwards;
+}
+
+.page--enter .page-head > :nth-child(1) {
+  animation-delay: 40ms;
+}
+
+.page--enter .page-head > :nth-child(2) {
+  animation-delay: 110ms;
+}
+
+.page--enter .page-head > :nth-child(3) {
+  animation-delay: 190ms;
+}
+
+.page--enter > section > :not(.page-head) {
+  animation: pageRise 660ms var(--ease-soft) 270ms backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page--enter .page-head > *,
+  .page--enter > section > :not(.page-head) {
+    animation: pageFade 280ms linear backwards;
+    animation-delay: 0ms;
+  }
+}
