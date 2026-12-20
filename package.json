@@ -13,7 +13,8 @@
     "check:data": "node scripts/check-data.mjs",
     "check:ai": "node scripts/check-ai.mjs",
     "test:server": "node --test server/index.test.js",
-    "check": "npm run check:data && npm run check:ai && npm run test:server"
+    "check": "npm run check:data && npm run check:ai && npm run check:transitions && npm run test:server",
+    "check:transitions": "node scripts/check-transitions.mjs"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",

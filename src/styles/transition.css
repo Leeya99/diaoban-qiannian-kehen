@@ -1,14 +1,24 @@
 /* ============================================================
-   转场与进场动效（v2.9）
-   · 金鱼木版水印转场（GoldfishTransition）：仅进入四卷时播放。
-     约 5.75 秒的"进度条"：淡墨起稿 → 赭石染尾 → 朱砂自鱼头缓缓染遍整鱼
-     → 落回成品 → 蒙层自中心缓缓晕开、露出下一页；顶部朱砂进度线同步走完。
-     减少动效（.gf--calm）下保留同一条时间线，仅去掉卡片缩放入场（改纯淡入）。
+   转场与进场动效（v2.15）
+   · 模块转场（TransitionOverlay）共用同一套 5.75 秒骨架：
+     色版依次晕染 → 落定 → 4.56 s 收框 → 4.86–5.72 s 蒙层自收束圆心径向晕开；
+     顶部朱砂进度线同步走完；点击任意处或 Esc 跳过。
+     - 首页出发：金鱼木版水印（.tr--goldfish，原有四层色版图不变）；
+     - 模块之间（按目标模块）：
+       千年雕版 = 版心鱼尾（.tr--fishtail）／版上乾坤 = 宝相花（.tr--lotus）／
+       守艺之人 = 丹顶鹤（.tr--crane）／亲手一试 = 朱文印（.tr--seal）／
+       关于 = 墨竹朱印（.tr--bamboo）。
+     新图案全部为「透明底色版位图」（国画底稿拆色：墨线 / 浅墨 / 浓墨 / 朱砂各自成层，
+     public/images/transition/tr-*.webp，1120×720 = 2× 画心 560×360），下垫同款宣纸底；
+     分段时刻与图例、进度线、收框、晕开完全对齐金鱼：
+       0.23 s 起墨 ／ 1.29 s 起上色 ／ 2.1–2.9 s 起深色与朱砂 ／ 3.5–3.9 s 落定 ／
+       4.56 s 收框 ／ 4.86–5.72 s 晕开（圆心由 --tr-origin 指定，按各图案主体位置设定）。
+     减少动效（.gf--calm）下保留同一条时间线，仅去掉位移 / 缩放 / 弹跳（改纯淡入或直切）。
    · 内容页进场：页首逐项浮现，内容稍后跟上
    ============================================================ */
 
 /* 各色版晕染半径（百分比，相对各版渐变的 farthest-corner 半径）；
-   由 gfBloomInk / gfBloomOchre / gfBloomZhu / gfBloomDye 分别驱动 */
+   由 goldfish 的 gfBloom* 与新图案的 trBloomIn 共同驱动 */
 @property --gf-bloom {
   syntax: '<percentage>';
   inherits: false;
@@ -22,7 +32,7 @@
   initial-value: -260px;
 }
 
-/* —— 金鱼木版水印转场 —— */
+/* —— 模块转场外壳 —— */
 .gf {
   /* 晕染专用的慢速缓动：起笔略缓、中段舒展、收尾轻落 */
   --gf-ease: cubic-bezier(0.33, 0.08, 0.28, 1);
@@ -38,10 +48,18 @@
   color: var(--ink-900);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  /* 收尾晕染：蒙版中心先透明、软边向外扩开，缓缓露出下一页 */
+  /* 收尾晕染：蒙版自 --tr-origin 的圆心先透明、软边向外扩开，缓缓露出下一页 */
   --gf-open: -22vmax;
-  -webkit-mask-image: radial-gradient(circle at 50% 46%, transparent var(--gf-open, -260px), #000 calc(var(--gf-open, -260px) + 22vmax));
-  mask-image: radial-gradient(circle at 50% 46%, transparent var(--gf-open, -260px), #000 calc(var(--gf-open, -260px) + 22vmax));
+  -webkit-mask-image: radial-gradient(
+    circle at var(--tr-origin, 50% 46%),
+    transparent var(--gf-open, -260px),
+    #000 calc(var(--gf-open, -260px) + 22vmax)
+  );
+  mask-image: radial-gradient(
+    circle at var(--tr-origin, 50% 46%),
+    transparent var(--gf-open, -260px),
+    #000 calc(var(--gf-open, -260px) + 22vmax)
+  );
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   animation: gfBloomOut 860ms var(--gf-ease) 4860ms both;
@@ -108,6 +126,7 @@
   animation: gfSheetIn 460ms var(--ease-soft) both;
 }
 
+/* —— 金鱼色版层（位图，保持原样） —— */
 .gf__layer {
   position: absolute;
   inset: 0;
@@ -154,6 +173,7 @@
     gfDyeOut 680ms var(--gf-ease) 3780ms forwards;
 }
 
+/* 底部三段图例（金鱼：墨线版 / 赭石版 / 朱砂版；新图案：各自动作三段） */
 .gf__plates {
   display: flex;
   flex-wrap: wrap;
@@ -176,15 +196,15 @@
   opacity: 0.3;
 }
 
-.gf__plate--ink {
+.gf__plate--s1 {
   animation: gfPlate 560ms var(--ease-soft) 210ms both;
 }
 
-.gf__plate--ochre {
+.gf__plate--s2 {
   animation: gfPlate 560ms var(--ease-soft) 1290ms both;
 }
 
-.gf__plate--zhu {
+.gf__plate--s3 {
   animation: gfPlate 560ms var(--ease-soft) 2090ms both;
 }
 
@@ -201,16 +221,16 @@
   letter-spacing: 0;
 }
 
-.gf__plate--ink .gf__plate-no {
+.gf__plate--s3 .gf__plate-no {
+  color: var(--cinnabar);
+}
+
+.tr--goldfish .gf__plate--s1 .gf__plate-no {
   color: var(--ink-900);
 }
 
-.gf__plate--ochre .gf__plate-no {
+.tr--goldfish .gf__plate--s2 .gf__plate-no {
   color: #a5621f;
-}
-
-.gf__plate--zhu .gf__plate-no {
-  color: #a63622;
 }
 
 .gf__hint {
@@ -323,10 +343,280 @@
   }
 }
 
-/* 减少动态效果（v2.9）：
-   完整保留 5.75 秒的进度条与「淡墨起稿 → 赭石染尾 → 朱砂自鱼头染遍整鱼 →
-   落回成品 → 中心晕开」时间线（不再跳成成品静帧一闪而过），仅弱化动效：
-   卡片不做缩放入场，改为纯淡入，其余为柔和的色版晕染与淡出，无位移、无缩放。 */
+/* ============================================================
+   国画色版层（v2.15 位图）：通用层 / 通用径向晕染 / 通用淡入
+   ============================================================ */
+.tr-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tr-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 带径向遮罩的色版层：--bloom-at 为该层晕染起点，--gf-bloom 由 trBloomIn 驱动 */
+.tr-bloom {
+  --bloom-at: 50% 50%;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--bloom-at),
+    #000 var(--gf-bloom, 160%),
+    transparent calc(var(--gf-bloom, 160%) + 18%)
+  );
+  mask-image: radial-gradient(
+    circle at var(--bloom-at),
+    #000 var(--gf-bloom, 160%),
+    transparent calc(var(--gf-bloom, 160%) + 18%)
+  );
+}
+
+@keyframes trBloomIn {
+  from {
+    --gf-bloom: -22%;
+  }
+  to {
+    --gf-bloom: 92%;
+  }
+}
+
+@keyframes trFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 落定：各层就位后墨色略沉一分（只动 opacity，不扰遮罩） */
+@keyframes trSettle {
+  from {
+    opacity: 0.86;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* —— 版心鱼尾（千年雕版） —— */
+/* 0.23 s 版框 + 界行淡墨落下 → 1.29 s 鱼尾淡墨浮出 → 2.10 s 整枚染朱（淡墨随之退去）
+   → 3.78 s 墨线落定 */
+.tr-fishtail-frame {
+  --bloom-at: 50% 50%;
+  animation:
+    trBloomIn 880ms var(--gf-ease) 230ms both,
+    trSettle 680ms var(--gf-ease) 3780ms both;
+}
+
+.tr-fishtail-tail-ink {
+  --bloom-at: 50% 30%;
+  animation:
+    trBloomIn 820ms var(--gf-ease) 1290ms both,
+    trTailInkOut 700ms var(--gf-ease) 2150ms forwards;
+}
+
+@keyframes trTailInkOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.tr-fishtail-tail-red {
+  --bloom-at: 50% 30%;
+  animation: trBloomIn 1500ms var(--gf-ease) 2100ms both;
+}
+
+/* —— 宝相花（版上乾坤） —— */
+/* 0.23 s 淡墨勾线 → 1.29 s 外瓣浅朱 → 2.10 s 内瓣深朱 → 2.88 s 花心浓朱点出（弹起） */
+.tr-lotus-line {
+  --bloom-at: 37.5% 41%;
+  animation: trBloomIn 1150ms var(--gf-ease) 230ms both;
+}
+
+.tr-lotus-light,
+.tr-lotus-deep {
+  mix-blend-mode: multiply;
+}
+
+.tr-lotus-light {
+  --bloom-at: 37.5% 41%;
+  animation: trBloomIn 1300ms var(--gf-ease) 1290ms both;
+}
+
+.tr-lotus-deep {
+  --bloom-at: 37.5% 41%;
+  animation: trBloomIn 1300ms var(--gf-ease) 2100ms both;
+}
+
+.tr-lotus-core {
+  opacity: 0;
+  transform-origin: 37.5% 40.8%;
+  animation: trCorePop 460ms cubic-bezier(0.2, 0.9, 0.3, 1.22) 2880ms both;
+}
+
+@keyframes trCorePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* —— 丹顶鹤（守艺之人） —— */
+/* 0.23 s 淡墨身形 → 1.29 s 浓墨翅尾铺开 → 3.04 s 丹顶朱点弹出 → 3.50 s 墨色落定 */
+.tr-crane-light {
+  --bloom-at: 44% 30%;
+  animation:
+    trBloomIn 1150ms var(--gf-ease) 230ms both,
+    trSettle 680ms var(--gf-ease) 3500ms both;
+}
+
+.tr-crane-dark {
+  mix-blend-mode: multiply;
+  --bloom-at: 52% 58%;
+  animation: trBloomIn 1380ms var(--gf-ease) 1290ms both;
+}
+
+.tr-crane-crown {
+  opacity: 0;
+  transform-origin: 43.5% 9%;
+  animation: trCrownPop 460ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 3040ms both;
+}
+
+@keyframes trCrownPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* —— 朱文印（亲手一试） —— */
+/* 0.23 s 淡墨反字浮凸 → 1.29 s 印面蘸满朱砂（仍是反字，淡墨退去）
+   → 2.84 s 钤盖落下：整层由镜像翻正（scaleX -1 → 1）→ 3.9 s 印定 */
+.tr-seal-press {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 50% 49%;
+  animation: trSealPress 620ms var(--gf-ease) 2840ms both;
+}
+
+.tr-seal-ink {
+  --bloom-at: 50% 49%;
+  opacity: 0.5;
+  animation:
+    trBloomIn 1150ms var(--gf-ease) 230ms both,
+    trSealInkOut 460ms var(--gf-ease) 2150ms forwards;
+  /* 淡墨反字的轻微浮凸：上缘受光、下缘落影 */
+  filter: drop-shadow(1.4px 1.4px 0 rgba(255, 252, 244, 0.55))
+    drop-shadow(-1px -1px 0 rgba(58, 52, 44, 0.18));
+}
+
+@keyframes trSealInkOut {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.tr-seal-red {
+  --bloom-at: 50% 49%;
+  animation: trBloomIn 1000ms var(--gf-ease) 1290ms both;
+}
+
+@keyframes trSealPress {
+  0% {
+    transform: translateY(0) scale(1) scaleX(-1);
+  }
+  25% {
+    transform: translateY(-3px) scale(1.03) scaleX(-1);
+  }
+  64% {
+    transform: translateY(2px) scale(0.98) scaleX(1);
+  }
+  100% {
+    transform: translateY(0) scale(1) scaleX(1);
+  }
+}
+
+/* 减少动效：不做悬起与下压，只保留一次「翻正」 */
+@keyframes trSealPressCalm {
+  from {
+    transform: scaleX(-1);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* —— 墨竹朱印（关于） —— */
+/* 0.23 s 淡墨竹竿自右下斜出 → 1.29 s 浓墨竹叶铺开 → 2.98 s 朱印落定 → 3.78 s 墨色落定 */
+.tr-bamboo-stalk {
+  --bloom-at: 92% 96%;
+  animation:
+    trBloomIn 1250ms var(--gf-ease) 230ms both,
+    trSettle 680ms var(--gf-ease) 3780ms both;
+}
+
+.tr-bamboo-leaf {
+  mix-blend-mode: multiply;
+  --bloom-at: 86% 80%;
+  animation: trBloomIn 1500ms var(--gf-ease) 1290ms both;
+}
+
+.tr-bamboo-seal {
+  opacity: 0;
+  transform-origin: 95.8% 92.6%;
+  animation: trSealStamp 560ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 2980ms both;
+}
+
+@keyframes trSealStamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.2) rotate(-3deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+}
+
+/* ============================================================
+   减少动态效果（v2.9 / v2.15）
+   完整保留 5.75 秒时间线与各版晕染顺序，仅弱化动效：
+   卡片不做缩放入场（纯淡入）；新图案不做位移 / 缩放 / 弹跳，改纯淡入；
+   朱印不做悬起下压，只保留翻正；遮罩晕染（径向由浅到深）与淡入淡出保留。
+   ============================================================ */
 .gf--calm .gf__sheet {
   animation-name: gfSheetFade;
 }
@@ -338,6 +628,17 @@
   to {
     opacity: 1;
   }
+}
+
+.gf--calm .tr-lotus-core,
+.gf--calm .tr-crane-crown,
+.gf--calm .tr-bamboo-seal {
+  animation-name: trFadeIn;
+  animation-timing-function: var(--gf-ease);
+}
+
+.gf--calm .tr-seal-press {
+  animation-name: trSealPressCalm;
 }
 
 @media (max-width: 560px) {
@@ -353,7 +654,7 @@
   }
 }
 
-/* —— 内容页进场（首屏直接打开或从非四卷页面进入时；逐项浮现） —— */
+/* —— 内容页进场（首屏直接打开或回首页时；逐项浮现） —— */
 @keyframes pageRise {
   from {
     opacity: 0;

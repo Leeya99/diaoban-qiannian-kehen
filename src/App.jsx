@@ -4,7 +4,7 @@ import SiteHeader from './components/SiteHeader.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import MobileDrawer from './components/MobileDrawer.jsx'
 import PageBackdrop from './components/PageBackdrop.jsx'
-import GoldfishTransition from './components/GoldfishTransition.jsx'
+import TransitionOverlay from './components/transition/TransitionOverlay.jsx'
 import Home from './pages/Home.jsx'
 import History from './pages/History.jsx'
 import Relics from './pages/Relics.jsx'
@@ -14,6 +14,7 @@ import About from './pages/About.jsx'
 import { useLang } from './i18n/LangContext.jsx'
 import { useReducedMotion } from './utils/useReducedMotion.js'
 import { WorkProvider } from './context/WorkContext.jsx'
+import { pickTransition } from './config/transitions.js'
 
 // 每页一套背景暗纹（design.md 3.4.8「页页有底」）
 const BACKDROP_BY_PATH = {
@@ -25,33 +26,33 @@ const BACKDROP_BY_PATH = {
   '/about': 'about',
 }
 
-// 四卷：进入这些页面时播「金鱼木版水印」转场（design.md 3.4.7）
-const VOLUME_PATHS = new Set(['/history', '/relics', '/inheritors', '/practice'])
-
 export default function App() {
   const location = useLocation()
   const { t } = useLang()
   const reduced = useReducedMotion()
   const prevPath = useRef(location.pathname)
-  const [wipeKey, setWipeKey] = useState(null)
+  // 当前转场：{ key, motif } | null（motif 见 config/transitions.js，v2.15）
+  const [wipe, setWipe] = useState(null)
   const [enterSeq, setEnterSeq] = useState(0)
 
-  // 路由变化：回顶；四卷播金鱼转场，其余页面走轻进场
+  // 路由变化：回顶；首页出发一律金鱼，模块之间按目标模块播专属转场，回首页 / 其余情况走轻进场
   useLayoutEffect(() => {
     if (prevPath.current === location.pathname) return
+    const from = prevPath.current
     prevPath.current = location.pathname
     window.scrollTo(0, 0)
-    if (VOLUME_PATHS.has(location.pathname)) {
-      setWipeKey(`${location.pathname}-${Date.now()}`)
+    const motif = pickTransition(from, location.pathname)
+    if (motif) {
+      setWipe({ key: `${from}>${location.pathname}-${Date.now()}`, motif })
     } else {
-      setWipeKey(null)
+      setWipe(null)
       setEnterSeq((n) => n + 1)
     }
   }, [location.pathname])
 
   // 转场结束：卸载蒙层，并让目标页的进场动效从头播一遍
   const handleWipeDone = useCallback(() => {
-    setWipeKey(null)
+    setWipe(null)
     setEnterSeq((n) => n + 1)
   }, [])
 
@@ -97,8 +98,13 @@ export default function App() {
       </main>
       <SiteFooter />
       <MobileDrawer />
-      {wipeKey ? (
-        <GoldfishTransition key={wipeKey} reduced={reduced} onDone={handleWipeDone} />
+      {wipe ? (
+        <TransitionOverlay
+          key={wipe.key}
+          motif={wipe.motif}
+          reduced={reduced}
+          onDone={handleWipeDone}
+        />
       ) : null}
     </WorkProvider>
   )
