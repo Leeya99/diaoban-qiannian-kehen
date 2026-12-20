@@ -129,3 +129,25 @@ A：沿用 v2.8 金鱼那套 `@property --gf-bloom` + 径向 `mask-image` + `trB
 
 **验收（v2.15）**：`npm run check` = 数据 2659 + AI 客户端 15 + 转场 13 + 服务端 11 全过（`check:transitions` 覆盖规则 / 文案 / CSS 同骨架 / 15 张色版存在与体积 / calm 覆盖 / 组件无 SVG 残留）；`shot15.mjs` 实测六个转场 durMs 5752–5768、点击跳过 27 ms、回首页与刷新不播、calm 保留时间线、英文标题与图例、375 px 无横溢、`ERRORS none`；`shot16.mjs` 暂停全部动画 seek 1200 / 2600 / 3500 / 5100 ms 截图目检（含改前/改后对照），`npm run build` 产物 `index-B-_hy1ZP.js` / `index-BM5Tok-3.css`。文档：`design.md` v2.15（3.4.7.b、附录 A.6）、README、本记录；底稿原图归档 `generated-images/transition-*.jpg`。
 
+## 八、关于页落地与转场小字去重 v2.16（2026-12-21）
+
+**Q：关于页为什么一直显示占位？**
+A：关于页从 step-1 起就是 `PageStub` 骨架，`about.note` 写着「本页骨架已就绪；完整说明将在 step-8 填充」，而 step-8 只做了 AI 访谈接口与部署，没回头清这处占位——README 里却已按「资料来源、图片许可、AI 使用声明、更新记录」描述，属文档先行、页面未落。v2.16 补上：新建 `src/data/about.js`（项目说明两段、6 条项目信息、5 条图片与素材许可、7 条 AI 使用声明、10 条更新记录，全部中英双语），重写 `src/pages/About.jsx` 为五节：项目说明 / 资料来源 / 图片与素材许可 / AI 使用声明 / 更新记录。资料来源不另抄一遍，直接读 `sources.js` 的 20 条，按 `content / image / reference` 分组；有 `url` 的条目以新窗口打开（`rel="noopener noreferrer"`）。
+
+**Q：栏内跳转为什么不直接用 `#about-sources` 锚点？**
+A：全站用 HashRouter，`location.hash` 就是路由：点 `href="#about-sources"` 会被解析成路径 `/about-sources`，随即被 `*` 路由重定向回首页。因此改成 `<button>` + `scrollIntoView`（`prefers-reduced-motion` 时用 `auto`），滚动后把焦点交给目标标题（`tabIndex=-1`），并用 CSS `scroll-margin-top: calc(var(--header-h) + 18px)` 避开固定顶栏。实测点「更新记录」后 `location.hash` 仍是 `#/about`、`scrollY≈3952`、标题 `getBoundingClientRect().top≈82`、`activeElement.id = about-log-h`。
+
+**Q：转场顶部小字哪里重复？**
+A：顶部一行是 `kicker · title`。原先鱼尾是「宋版版式 · 版心鱼尾 · 版心鱼尾」、宝相花是「饾版分色 · 宝相花 · 宝相花」、仙鹤是「笺谱墨线 · 仙鹤 · 丹顶鹤」、墨竹是「墨竹笺 · 朱印 · 墨竹朱印」——kicker 后半段与 title 重复。按「删掉重复的那一个」处理：kicker 只留出处与工艺，「宋版版式」「饾版分色」「笺谱墨线」，墨竹改为「文人写意」（避免「墨竹笺 · 墨竹朱印」再撞「墨竹」）；金鱼「木版水印 · 分版套色 · 金鱼」与朱文印「阳文反字 · 朱文印 · 千年刻痕」本不重复，不动。英文同步：`Song-dynasty page design` / `Douban colour blocks` / `Stationery album` / `Literati freehand`。
+
+**Q：AI 使用声明前后不一致？**
+A：design.md 第十四节还是 v1.7 口径（11 位本人照片 + 3 位手绘 SVG 剪影），但 v2.12 已把 14 位全部换成真实照片（13 位本人报道照或受访者供图 + 多吉登次为展陈资料图并如实注明），守艺之人已无手绘人物。关于页按 v2.12 实况写，并把 design.md 第十四节同步改写为 7 条，与页面逐条对应。
+
+**踩坑与修复（v2.16）**：
+- 删 `PageStub.jsx` 后 `global.css` 的 `.stub*` 成了死样式，一并删除（`.home-stub` 是更早的首页占位残留，与本轮无关，暂留待清）。
+- 关于页正文默认 `46em` 宽，1440 桌面右侧留白较大；与既有 `page-head`（`max-width: 820px`）同一路数，不拉伸正文行长，保留阅读栏宽度。
+- 事实表 / 许可表在 390 px 改为单列或收窄标签列；栏目条横向滚动（隐藏滚动条），沿用守艺之人分组导航的做法。
+
+**验收（v2.16）**：`npm run check` 全过（数据 2659 + AI 客户端 15 + 转场 13 + 服务端 11）；`npm run build` → `index-B0CCfp6N.js` / `index-Cafr0Zjn.css`；`shot18.mjs`：关于页桌面全文 5275 px、五节齐全、栏目 5 项、跳转不破路由、英文标题 `I Project notes`、390 px 无横溢、0 报错；`shot17.mjs`：五个转场顶部小字中文与英文均正确、0 报错；关于页截图存入 `docs/screenshots/16-about.webp`（1040×3810，165 KB）。文档：`design.md` v2.16（变更记录、层级表、第十四节）、README（关于行、验收 V12/V13、版本、截图）、本记录。
+
+

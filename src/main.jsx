@@ -18,6 +18,7 @@ import './styles/global.css'
 import './styles/backdrop.css'
 import './styles/home.css'
 import './styles/content.css'
+import './styles/about.css'
 import './styles/practice.css'
 import './styles/transition.css'
 
