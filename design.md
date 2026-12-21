@@ -2,10 +2,11 @@
 
 > 课程：《出版与人工智能》大作业
 > 作者：liya
-> 版本：v2.19　最后更新：2026-12-21
-> 状态：实现中（step-1～step-6 完成：骨架、字体与双语、内容数据层、首页 AI 水墨背景画 + 整屏墨晕开场、时间轴 8 节点、文物图鉴 10 件实物照片；守艺之人 7 组 14 位传承人档案与人物详情，11 位配本人报道照片 + 可点开看实物的代表作图录（v2.11）；四卷进场金鱼木版水印进度转场 v2.8；v2.9 修复减少动效下转场被全局规则压成 0.01ms 的一闪而过；v2.10「亲手一试」实践框架 + 选材 / 写样 / 制版四小步；v2.11 写样扩至 6 种字体 + 12 条现成字样、代表作实物查看层与 27 件实物图录；v2.12 守艺之人 14 位传承人与 27 件代表作全部换成真实照片并逐张标注来源（手绘 SVG 示意退场）；v2.13 step-7 落地：印刷四动作、印品合成、成果页与雷达图、导出 PNG、localStorage 持久化与降级；v2.14 step-8 落地：AI 师傅点评（Express + DeepSeek，前端降级与静态置灰）、部署脚本与 README / QA_History；v2.15 转场系统：首页出发仍播金鱼，模块之间按目标模块播专属国画转场——版心鱼尾 / 宝相花 / 丹顶鹤 / 朱文印「千年刻痕」/ 墨竹朱印，全部为透明底色版位图、同一套 5.75 s 时间线；v2.16 关于页落地：项目说明 / 资料来源（20 条分三类）/ 图片与素材许可 / AI 使用声明 / 更新记录，最后一处占位清空，转场顶部小字去重；v2.17 移除守艺之人组内「备注」小字，首页开场墨晕延长至 3.4 s 并加重墨色；v2.18 电脑「看不到墨痕」定位为系统动画效果关闭使浏览器报告 prefers-reduced-motion，开场降级改为仍留一团静态墨痕，并加首页「播放完整墨晕」一键主动开启完整动效；v2.19 减少动效开场改为纯宣纸色约 1 s 淡出，删去被作者评为「像糊了一团东西」的静态墨团）
+> 版本：v2.20　最后更新：2026-12-21
+> 状态：实现中（step-1～step-6 完成：骨架、字体与双语、内容数据层、首页 AI 水墨背景画 + 整屏墨晕开场、时间轴 8 节点、文物图鉴 10 件实物照片；守艺之人 7 组 14 位传承人档案与人物详情，11 位配本人报道照片 + 可点开看实物的代表作图录（v2.11）；四卷进场金鱼木版水印进度转场 v2.8；v2.9 修复减少动效下转场被全局规则压成 0.01ms 的一闪而过；v2.10「亲手一试」实践框架 + 选材 / 写样 / 制版四小步；v2.11 写样扩至 6 种字体 + 12 条现成字样、代表作实物查看层与 27 件实物图录；v2.12 守艺之人 14 位传承人与 27 件代表作全部换成真实照片并逐张标注来源（手绘 SVG 示意退场）；v2.13 step-7 落地：印刷四动作、印品合成、成果页与雷达图、导出 PNG、localStorage 持久化与降级；v2.14 step-8 落地：AI 师傅点评（Express + DeepSeek，前端降级与静态置灰）、部署脚本与 README / QA_History；v2.15 转场系统：首页出发仍播金鱼，模块之间按目标模块播专属国画转场——版心鱼尾 / 宝相花 / 丹顶鹤 / 朱文印「千年刻痕」/ 墨竹朱印，全部为透明底色版位图、同一套 5.75 s 时间线；v2.16 关于页落地：项目说明 / 资料来源（20 条分三类）/ 图片与素材许可 / AI 使用声明 / 更新记录，最后一处占位清空，转场顶部小字去重；v2.17 移除守艺之人组内「备注」小字，首页开场墨晕延长至 3.4 s 并加重墨色；v2.18 电脑「看不到墨痕」定位为系统动画效果关闭使浏览器报告 prefers-reduced-motion，开场降级改为仍留一团静态墨痕，并加首页「播放完整墨晕」一键主动开启完整动效；v2.19 减少动效开场改为纯宣纸色约 1 s 淡出，删去被作者评为「像糊了一团东西」的静态墨团；v2.20 双端上线：华为云 Flexus 完整功能版（Nginx + pm2 + 真实 DeepSeek 点评）与 GitHub Pages 纯静态版，含 pm2 fork 入口修复与部署文档）
 >
 > **变更记录**
+> - v2.20（2026-12-21）：**双端上线：华为云完整功能 + GitHub Pages 纯静态，真实 DeepSeek 点评联调通过**。① GitHub：作者提供 PAT（无 workflow 权限）→ 移除 `.github/workflows/deploy.yml`（备份至本地 `.workbuddy/workflow-deploy.yml.bak`），改用 `git commit-tree` 把本地构建的 `dist/` 推成 `gh-pages` 分支并调用 Pages API 开启，默认分支 `master`；地址 `https://github.com/Leeya99/diaoban-qiannian-kehen`、`https://leeya99.github.io/diaoban-qiannian-kehen/`（纯静态，点评走备用文案）。② 服务器 `113.44.172.70`（Ubuntu）：装 Nginx / Node 22 / npm / pm2；前端 `dist/` → `/var/www/diaoban`；后端 `server/` → `/opt/diaoban/server`（`.env` 含 `DEEPSEEK_API_KEY`、`PORT=3001`、`TRUST_PROXY=1`）；Nginx 站点参考 `server/nginx.conf.example` 反代 `/api/` → `127.0.0.1:3001`；`pm2 start ecosystem.config.cjs && pm2 save && pm2 startup`。③ 修复 `server/`：移除 `package.json` 中把根项目当依赖的 `"diaoban-qiannian-kehen": "file:.."` 并重生成锁文件（`npm ci --omit=dev` 可独立运行）；pm2 7 fork 模式下 `process.argv[1]` 为 pm2 wrapper，`index.js` 入口判定改为 `isDirectRun || process.env.pm_id !== undefined`，`ecosystem.config.cjs` 补 `exec_mode: 'fork'`。④ 联调：公网 `curl --noproxy '*' http://113.44.172.70/` 200、`/api/health` `{ok:true,configured:true}`、`/api/comment` 经 Nginx → pm2 → DeepSeek 返回 127 字拟人点评；`shot22.mjs` 经 SSH 隧道（本机无头 Edge 访问公网 HTTP 被报 `ERR_BLOCKED_BY_CLIENT`）在线上成果页点「请师傅点评」1.14 s 出「AI 师傅」徽标、`fallback:false`、375 px 无横向溢出、0 JS 报错。⑤ 文档：README 新增「在线地址」与华为云实际部署信息、V1/V7 更新；本文件 9.1 / 9.2 / 9.3 修正；`QA_History.md` 第十三节。
 > - v2.19（2026-12-21）：**减少动效开场改为纯宣纸色淡出（删去静态墨团）**。① 起因：作者看过 v2.18 的降级开场后说「这个开场有点丑……像糊了一团东西」，要求另想几个方案再选；给出「纯纸色淡出 / 题签落款 / 版框界行 / 整版刷墨」四个方案，作者选定 **纯纸色淡出**。② 诊断：那团静态墨痕是用 CSS 径向渐变 + `blur(1.4px)` 硬拼的椭圆墨核与几片淡晕，没有真实宣纸吸墨的毛边与纹理，压在手绘背景画中央就是一块发虚的黑斑，像污渍不像墨。③ 改动：`OpeningBloom.jsx` 减少动效分支删去 `.opening__ink`，只留 `.opening__veil`；时长 1900 → 1000 ms，题名出墨 380 → 340 ms；`home.css` 删除 `.opening__ink` 与 `openingCalmInk` 关键帧，`openingCalm` 改 1000 ms（0–18% 保持、随后淡到 0）。重播入口不变——系统报告 reduce 时首屏右上角仍有「播放完整墨晕 / Play full ink reveal」按钮，点一下即播完整 3.4 s 墨滴墨晕，并把本站转场 / 进场动效一并恢复完整版。④ 校验：`scripts/check-transitions.mjs` 同一条（第 14 项）改断言「有 `.opening__veil`、无 `.opening__ink` / `openingCalmInk`」，仍为 14 项；`npm run check` 全过（数据 2631 + AI 15 + 转场 14 + 服务端 11）；构建 `index-ByjU10-Q.js` / `index-Y4i9PEAP.css`。⑤ 浏览器复核（`shot21.mjs`，无头 Edge 模拟 reduce）：`.opening__ink` 为 0、`.opening__veil` 动画 `1s`；60 ms 纯宣纸面 → 500 ms 背景画已完整露面且无任何黑斑 → 750 ms 题名开始出墨 → 约 1 s 开场卸载、`home-hero` 为 `is-opened`；375 px 无横向溢出；0 报错。
 > - v2.18（2026-12-21）：**修复「电脑看不到墨痕」：减少动效下开场仍留静态墨痕 + 首页可一键播放完整墨晕**。① 起因：作者说「电脑看不到墨痕」，而 v2.17 刚把开场墨晕延长到 3.4 s。② 诊断：用真实有窗口的 Edge（不做媒体模拟）实测本机 `matchMedia('(prefers-reduced-motion: reduce)').matches === true`——Windows 动画效果关闭（`WindowMetrics\MinAnimate=0`）时浏览器向所有站点报告减少动效；本站 v2.3 起降级开场只做 0.7 s 宣纸蒙版淡出、不画墨滴墨晕，转场走 `.gf--calm`，所以这台电脑上看不到任何墨痕。③ 降级开场改为仍见墨痕：`OpeningBloom.jsx` 减少动效分支新增 `.opening__ink`（宣纸蒙版 1.9 s 内渐隐 + 一团静态墨痕：墨核 + 几片错位淡墨晕，只动透明度、无位移无缩放无扩散），题名出墨推迟到 0.38 s；`home.css` 新增 `.opening__ink` 与 `openingCalm / openingCalmInk` 关键帧。④ 站内主动开启完整动效：新建 `src/utils/motionPref.js`（`localStorage['diaoban.motion.v1'] = 'full'`，同步 `<html data-motion="full">`，订阅通知），`useReducedMotion.js` 改为「系统 reduce 且未选 full」才降级；`Home.jsx` 在降级时于首屏右上角显示「播放完整墨晕 / Play full ink reveal」按钮（`home.fullMotion`），点击写入偏好、重置 `opened / bloomGone` 立即重播完整 3.4 s 墨晕（含墨滴拖尾、溅墨环、湿墨边、径向扩散），转场与页面进场同时恢复完整动效；`global.css / transition.css / about.css` 的 `@media (prefers-reduced-motion: reduce)` 规则加 `html:not([data-motion="full"])` 前缀，主动开启时让路。⑤ 校验：`scripts/check-transitions.mjs` 增 1 项（共 14 项）；`npm run check` 全过（数据 2631 + AI 15 + 转场 14 + 服务端 11）；构建 `index-b5NqfxE8.js` / `index-C35Ho1n1.css`。⑥ 浏览器复核：无头 Edge 模拟 reduce 时 `shot20b.mjs` 逐帧可见降级墨痕（0.52 s 墨团初显 → 0.9 s 蒙版化开、墨痕压在背景画上 → 1.8 s 淡去）；点「播放完整墨晕」后 `pref=full / data-motion=full`、canvas 出现，0.6 s 见墨滴带尾、1.7 s 见墨晕与湿墨边、2.5 s 题名出墨，3.4 s 收净；随后进「千年雕版」转场类名为 `gf tr tr--goldfish`（非 `gf--calm`）；`shot20c.mjs` 375 px 降级开场无横向溢出、按钮让到题名下一行（top 68px）、英文按钮「Play full ink reveal」；0 报错。
 > - v2.17（2026-12-21）：**守艺之人移除组内「备注」栏 + 首页开场墨晕延长加重**。① 起因：作者反馈守艺之人各组末尾的「备注」小字（如「市级：张永林；原社长陆文彬（级别待核）」）像没做完、看不懂，要求删除；并觉得首页开篇墨水进场不明显，希望延长。② 备注：`src/data/inheritors.js` 删除 7 组 `note` 字段；`Inheritors.jsx` 删除组末 `.group-note` 渲染；`ui.js` 删 `inheritors.groupNoteLabel`（中英）；`content.css` 删 `.group-note / ::before / __label`；`check-data.mjs` 分组必填键去掉 `note`（检查项 2659 → 2631）。研究底稿仍保留在附录 A.3，站内不再展示。③ 开场：`OpeningBloom.jsx` `DURATION 1900 → 3400 ms`、`REVEAL_AT 0.4 → 0.42`（≈1.43 s 题名出墨）；墨滴放大并加一道拖尾，落点新增细小溅墨环与大一号残墨，湿墨边从 0.72R 起晕、浓度 0.36 → 0.5、带宽加宽，墨晕扩散区间 0.16–0.92 → 0.14–0.94；减少动效分支（0.7 s 蒙版淡出）不变。④ 复核：`npm run check` 全过；构建 `index-RE5PRKbQ.js` / `index-B38gBZhl.css`；`shot19c.mjs` 守艺之人 7 组 14 卡、`.group-note` 0 处、正文无「备注」与旧备注文字、无横向溢出；`shot19b.mjs` CDP 录屏逐帧目检开场：墨滴带尾坠落 → 溅环与残墨 → 湿墨边推开的墨晕 → 题名逐字出墨 → 约 3.4 s 收净，0 报错。
@@ -726,8 +727,8 @@ ALLOWED_ORIGIN=https://<用户名>.github.io,http://<公网IP>
 
 | 目标 | 地址形态 | 用途 |
 |---|---|---|
-| GitHub Pages | `https://<用户名>.github.io/<仓库名>/#/` | 代码托管 + 主演示入口（纯静态，AI 功能降级） |
-| 华为云 Flexus | `http://<公网IP>/` | 完整功能演示（含 AI 点评），答辩用 |
+| GitHub Pages | `https://leeya99.github.io/diaoban-qiannian-kehen/` | 代码托管 + 主演示入口（纯静态，随 `gh-pages` 分支发布；点评失败静默用备用文案） |
+| 华为云 Flexus | `http://113.44.172.70/` | 完整功能演示（含真实 DeepSeek 点评），答辩现场试用 |
 
 ### 9.2 服务器约束与应对
 
@@ -736,8 +737,8 @@ ALLOWED_ORIGIN=https://<用户名>.github.io,http://<公网IP>
 | 2 Mbps 峰值带宽（≈250 KB/s） | 实测首屏：CSS 251 KB + JS 139 KB（gzip）+ 首页背景画 168 KB（WebP）→ FCP 约 1.9 s；图片全部 WebP，字体按 unicode-range 分片按需加载；不使用视频或大图轮播 |
 | 2 GiB 内存 | **不在服务器上构建**。本地 `npm run build`，只把 `dist/` 用 `scp` 传上去 |
 | Ubuntu 24.04 | Nginx 托管 `dist/`，Node 仅跑 comment 服务，用 pm2 守护 |
-| 大陆机房 | 不绑域名（备案需 2–3 周，来不及），直接用 IP 访问；安全组放行 22 / 80 / 3001 |
-| HTTPS 混合内容 | GitHub Pages 为 https 页面，无法请求华为云 http 接口（会被浏览器拦截）。**故 Pages 版本关闭 AI 点评，按钮置灰并提示"完整功能请访问公网演示地址"** |
+| 大陆机房 | 不绑域名（备案需 2–3 周，来不及），直接用 IP 访问；安全组放行 22 / 80（3001 只绑 `127.0.0.1`，无需对外） |
+| HTTPS 混合内容 | GitHub Pages 为 https 页面，无法请求华为云 http 接口（会被浏览器拦截）。Pages 版采用默认构建：点评按钮可点击，接口不通时静默切换站内备用文案；要真实点评请访问华为云地址（`build:pages` 置灰版保留为可选） |
 | 4 个月后到期 | 代码以 GitHub 为唯一真实源；服务器仅作演示副本，到期不影响作业 |
 
 ### 9.3 部署脚本思路
@@ -751,6 +752,8 @@ scripts/deploy.sh
 ```
 
 > **v2.14 实现**：`scripts/deploy.sh` 已按上述流程写好（环境变量 `DEPLOY_HOST` / `DEPLOY_DIR` / `DEPLOY_PORT` / `API_DIR` / `SKIP_BUILD`）；服务器侧配置模板见 `server/nginx.conf.example`（80 端口 + `/api/` 反代 + 静态资源缓存）与 `server/ecosystem.config.cjs`（pm2，`TRUST_PROXY=1`）；`server/.env` 只在服务器填写，脚本不上传。GitHub Pages 纯静态构建：`npm run build:pages`（读根 `.env.pages` → `VITE_API_BASE=off`，AI 按钮置灰）。
+
+> **v2.20 上线实况**：华为云 `113.44.172.70` 已按本节部署（`/var/www/diaoban`、`/opt/diaoban/server`、`pm2` 守护 `diaoban-api`、Nginx 反代 `/api/`）；GitHub Pages 实际走 `gh-pages` 分支（PAT 无 workflow 权限），地址见 9.1。更新前端只需本地 `npm run check && npm run build` 后 `scp -r dist/* root@113.44.172.70:/var/www/diaoban/`；改后端则同步 `server/` 到 `/opt/diaoban/server` 后 `pm2 restart diaoban-api`。
 
 ---
 

@@ -9,6 +9,8 @@ module.exports = {
       script: 'index.js',
       cwd: __dirname,
       instances: 1,
+      // pm2 7 fork 模式：子进程 argv[1] 为 wrapper，index.js 用 pm_id 判断入口
+      exec_mode: 'fork',
       autorestart: true,
       max_memory_restart: '200M',
       env: {

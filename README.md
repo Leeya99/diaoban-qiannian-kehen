@@ -108,27 +108,47 @@ npm run check          # = check:data（2631 项）+ check:ai（15 项）+ check
 3. 成果页：查看印品与四项评分 →「请师傅点评」→「导出图片」下载 `diaoban-print.png` →「重新刻一版」两段确认清空存档。
 4. 中途刷新会恢复到上次工序；首页 hero 与导航会出现「继续上次 / 续」入口。
 
+## 在线地址
+
+| 地址 | 说明 |
+|---|---|
+| **http://113.44.172.70/** | 华为云 Flexus 自建（Nginx + pm2 + DeepSeek 后端）：全部功能，成果页「请师傅点评」返回**真实大模型点评** |
+| https://leeya99.github.io/diaoban-qiannian-kehen/ | GitHub Pages（纯静态，随仓库 `gh-pages` 分支发布）：无后端，点评走站内备用文案，其余功能一致 |
+| https://github.com/Leeya99/diaoban-qiannian-kehen | 源码仓库 |
+| https://diaoban-print.app.workbuddy.host/?sharecode=ZM46GEDAYT | WorkBuddy 托管的纯静态镜像（v2.19） |
+
 ## 部署
 
-### GitHub Pages（自动部署，免费，无需服务器）
+### 华为云 Flexus（已部署，完整功能含真实 AI 点评）
 
-仓库已带 `.github/workflows/deploy.yml`：推送到 `master` 后自动 `npm ci` → `npm run check` → `npm run build` → 发布 `dist/` 到 Pages。首次只需在仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**（或由推送者调用一次 Pages API 开启）。上线地址为 `https://<用户名>.github.io/<仓库名>/`。
+当前线上实例：`113.44.172.70`（Ubuntu），Nginx 80 端口托管前端并反代 `/api/` → `127.0.0.1:3001`，pm2 守护 `diaoban-api`（`exec_mode: fork`，开机自启 `pm2 startup` + `pm2 save`）。
 
-- 产物为相对路径（`base: './'`）+ HashRouter，子路径刷新不 404；`public/.nojekyll` 防止 Pages 走 Jekyll。
-- 纯静态版**没有后端**：成果页「请师傅点评」仍可点击，接口不通时静默改用内置的备用点评文案，其余功能（刻版、印刷、导出图片、本地存档）完全一样；要真实大模型点评才需要带 Key 的后端。
-- 若想显式关掉点评入口：改用 `npm run build:pages`（读 `.env.pages` → `VITE_API_BASE=off`），按钮会置灰并提示去公网演示地址。
+| 位置 | 内容 |
+|---|---|
+| `/var/www/diaoban` | 前端 `dist/`（`npm run build` 产物） |
+| `/opt/diaoban/server` | 后端 + `node_modules` + `.env`（`DEEPSEEK_API_KEY`、`PORT=3001`、`TRUST_PROXY=1`） |
+| `/etc/nginx/sites-available/diaoban` | 站点配置（参考 `server/nginx.conf.example`，已软链到 `sites-enabled` 并删除 `default`） |
+| `/opt/diaoban/server/ecosystem.config.cjs` | pm2 配置（`npm start` = `pm2 start ecosystem.config.cjs && pm2 save`） |
 
-### 华为云 Flexus（完整功能，含 AI 点评）
+更新发布（本地执行，需要 `DEPLOY_HOST` 与 SSH 公钥）：
 
 ```bash
-DEPLOY_HOST=root@<公网IP> ./scripts/deploy.sh --with-api
+DEPLOY_HOST=root@113.44.172.70 ./scripts/deploy.sh --with-api   # check + 构建 + 上传 dist 与 server + reload nginx + pm2 重启
 ```
 
-脚本会：本地 `npm run check` + 构建 → 上传 `dist/` 到 `/var/www/diaoban` → `nginx -t && systemctl reload nginx` →（`--with-api`）上传 `server/`、`npm ci --omit=dev`、`pm2 start|restart diaoban-api`。服务器一次性准备：
+脚本流程：本地 `npm run check` + 构建 → 上传 `dist/` 到 `/var/www/diaoban` → `nginx -t && systemctl reload nginx` →（`--with-api`）上传 `server/`、`npm ci --omit=dev`、`pm2 start|restart diaoban-api`。服务器一次性准备：
 
-1. Nginx 站点：参考 `server/nginx.conf.example`（80 端口托管 `dist/`，`/api/` 反代 `127.0.0.1:3001`）。
-2. 后端环境：把仓库 `server/` 拷到 `/opt/diaoban/server`，写 `.env`（`DEEPSEEK_API_KEY`、`TRUST_PROXY=1`），`pm2 start ecosystem.config.cjs && pm2 save`。
-3. 安全组放行 22 / 80（3001 只绑 `127.0.0.1`，无需对外）。
+1. Nginx 站点：80 端口托管 `dist/`，`/api/` 反代 `127.0.0.1:3001`（`proxy_read_timeout` ≥ 60s，供模型生成）。
+2. 后端环境：`/opt/diaoban/server/.env` 写 `DEEPSEEK_API_KEY=sk-...`、`TRUST_PROXY=1`；`pm2 start ecosystem.config.cjs && pm2 save`。
+3. 安全组放行 22 / 80（3001 只绑 `127.0.0.1`，无需对外；本机实测未额外加规则的 80 端口已可从公网访问）。
+4. 排查要点：pm2 7 的 fork 模式会把 `process.argv[1]` 换成 pm2 wrapper，`server/index.js` 以 `isDirectRun || process.env.pm_id !== undefined` 判断入口，否则进程不监听 3001 且日志为空。
+
+### GitHub Pages（已上线，纯静态）
+
+`https://leeya99.github.io/diaoban-qiannian-kehen/` 由 `gh-pages` 分支发布（内容为本地 `npm run build` 的 `dist/`，`.nojekyll` 防止走 Jekyll）。PAT 无 `workflow` 权限，故未使用 Actions（原工作流备份在本地 `.workbuddy/workflow-deploy.yml.bak`）；后续更新可重新构建后用 `git commit-tree` 把 `dist/` 推成 `gh-pages` 分支，或在仓库 **Settings → Pages → Source** 选择 `gh-pages` 分支 `/(root)`。
+
+- 产物为相对路径（`base: './'`）+ HashRouter，子路径刷新不 404；`public/.nojekyll` 防止 Pages 走 Jekyll。
+- 纯静态版**没有后端**：成果页「请师傅点评」仍可点击，接口不通时静默改用内置的备用点评文案，其余功能（刻版、印刷、导出图片、本地存档）完全一样；要真实大模型点评请访问上面的华为云地址。
 
 ## 素材来源与许可
 
@@ -153,13 +173,13 @@ DEPLOY_HOST=root@<公网IP> ./scripts/deploy.sh --with-api
 
 | 编号 | 标准 | 结果与证据 |
 |---|---|---|
-| V1 | 两个线上地址可打开首页 | **未完成（待部署）**：本机无 GitHub 凭据 / `gh` 与服务器 IP / SSH 私钥，GitHub 推送与华为云上传尚未执行；Git 仓库已在本地初始化并提交，`scripts/deploy.sh`、Nginx / pm2 / Pages 构建均已就绪，提供帐号与服务器后即可执行 |
+| V1 | 两个线上地址可打开首页 | 通过：`http://113.44.172.70/`（华为云，Nginx + pm2）与 `https://leeya99.github.io/diaoban-qiannian-kehen/`（GitHub Pages）均 200；仓库 `https://github.com/Leeya99/diaoban-qiannian-kehen`；手机 / 外网可访问（本机直连 `curl --noproxy '*'` 200、首页 JS/CSS 均 200） |
 | V2 | 三层导航无死链 | 通过：首页 / 四板块 / 详情（人物面板、实物查看器、文物详情）与页脚链接经 CDP 脚本遍历（`shot10/11/12`） |
 | V3 | 历史 / 文物 / 传承人内容齐全 | 通过：`npm run check:data` 2631 项；8 节点 / 10 文物 14 图 / 14 位传承人 / 27 件代表作真实照片 |
 | V4 | 四道工序连续走到成果页 | 通过：`shot12.mjs` 真实鼠标轨迹 选材→写样→制版（5 线）→印刷四动作→成果页「一纸印成 83 匠人」 |
 | V5 | 刻漏、墨不匀真实影响印品与分数 | 通过：对比 `s12-v5-compare3.png`——均匀 83 vs 弱墨 3 区 58（右列发浅）、撕裂 58（缺角裂纹）、刻漏 + 未凿净（缺笔画 + 墨点糊版） |
 | V6 | 导出 PNG 含印品与分数 | 通过：下载 `diaoban-print.png` 1800×1396（约 2.9 MB），含印品、朱印、页脚总分 / 等级 / 四项分；失败提示长按保存 |
-| V7 | AI 点评：有 Key 真实返回，无 Key / 超时 / 429 降级 | 部分通过：无 Key 503 → 兜底（503×5 → 第 6 次 429 仍兜底，中英各一份）；假上游验证成功链路 / 缓存 / 双语 / 存档恢复 / 超时；**真实 DeepSeek Key 需作者填入后复测** |
+| V7 | AI 点评：有 Key 真实返回，无 Key / 超时 / 429 降级 | 通过：真实 DeepSeek（华为云线上后端）`POST /api/comment` 返回 127 字拟人化点评（如指出制版「用时0秒」不合常理），`shot22.mjs`（经 SSH 隧道到线上 Nginx）成果页点「请师傅点评」1.14 s 出现「AI 师傅」徽标、`fallback:false`、无 JS 报错；无 Key 503 → 兜底（503×5 → 第 6 次 429 仍兜底，中英各一份）；假上游验证成功链路 / 缓存 / 双语 / 存档恢复 / 超时 |
 | V8 | 375px 手机端可完整操作 | 通过：`shot12` 四动作全通、成果页无溢出（radar 308 / print 325）；`shot13` 手机端点评面板正常 |
 | V9 | 首屏 < 3 秒（2 Mbps 模拟） | 通过：CDP 限速 2 Mbps、禁用缓存、全新 profile：FCP 1.87 s、DOMContentLoaded 1.78 s；完全加载 10.2 s 主要为首屏书法字体分片在后台补齐（不影响阅读） |
 | V10 | 全新目录 `npm ci && npm run build` 成功 | 通过：本地 clone 仓库 → `npm ci`（72 包）→ 构建成功（同产物哈希 `index-AL5UXmdX.js` / `index-CA5SVq_5.css`） |
@@ -174,8 +194,8 @@ DEPLOY_HOST=root@<公网IP> ./scripts/deploy.sh --with-api
 
 ## 已知限制
 
-- 真实 AI 点评需在 `server/.env` 填入 `DEEPSEEK_API_KEY`；本仓库不含任何 Key。
-- GitHub Pages / 华为云线上地址待作者执行部署（见上「部署」），部署完成后请把两个地址补入 README 与 `QA_History.md`。
+- 真实 AI 点评需在 `server/.env` 填入 `DEEPSEEK_API_KEY`；本仓库不含任何 Key。华为云线上已配置，纯静态镜像（GitHub Pages / WorkBuddy）无后端，点评走备用文案。
+- 线上地址见上「在线地址」；华为云为 HTTP + IP（无域名 / HTTPS），若需 HTTPS 可后续绑域名加证书。
 - 制版步骤中「辅助刻 / 辅助打空」为移动端演示模式（会标注「已用辅助（演示模式），不扣分」）。
 - 首页完全加载约 10 秒（2 Mbps 限速）：大量书法字体分片在首屏渲染后继续加载，未做进一步瘦身。
 - 设计主档 `design.md`、分步记录 `step-1.md ~ step-8.md`（v2.15 转场记在 design.md 3.4.7.b）与问题记录 `QA_History.md` 记录了完整口径与踩坑过程。

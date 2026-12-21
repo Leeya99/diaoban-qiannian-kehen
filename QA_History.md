@@ -210,3 +210,22 @@ A：不需要。本站是纯前端单页应用（Vite 构建，`base: './'` + Ha
 **仓库现状**：本地 git 214 个文件、最大 2.1 MB（`generated-images/` 下线稿 PNG），`.workbuddy/` 已在 `.gitignore`，无需再精简即可推送 GitHub；当前无 remote、本机无 `gh`，需作者提供 GitHub 用户名 / 仓库名 / PAT（或自行 `git remote add` + `git push -u origin master`）。
 
 文档：README「部署 → GitHub Pages」改写为 Actions 自动部署口径。
+
+## 十三、双端上线：GitHub Pages 与华为云真实 AI 点评（2026-12-21）
+
+**Q：GitHub 推送遇到什么？**
+A：作者提供的 PAT 没有 `workflow` 权限，推送包含 `.github/workflows/deploy.yml` 的提交被 GitHub 拒绝。处理：把工作流文件移到本地 `.workbuddy/workflow-deploy.yml.bak` 并提交移除，改走「本地构建 → `git commit-tree` 把 `dist/` 写成 `gh-pages` 分支提交 → 推 `gh-pages` → 调 Pages API 开启 / 更新」；默认分支设为 `master`。上线地址 `https://leeya99.github.io/diaoban-qiannian-kehen/`（纯静态，点评失败静默走站内备用文案）。仓库：`https://github.com/Leeya99/diaoban-qiannian-kehen`。
+
+**Q：华为云部署（Ubuntu 24.04，`113.44.172.70`）实际做了什么？**
+A：① 服务器重置密码后用临时密码 SSH 登录，装入本机公钥（`~/.ssh/authorized_keys`），后续用密钥免密；② 安装 Nginx、Node.js 22、npm、pm2（npm 源用 `registry.npmmirror.com`）；③ 前端 `dist/` 上传到 `/var/www/diaoban`（含 `.nojekyll`）；④ 后端上传到 `/opt/diaoban/server`，写 `.env`（`DEEPSEEK_API_KEY`、`PORT=3001`、`TRUST_PROXY=1`，权限 600）；⑤ Nginx 站点照 `server/nginx.conf.example` 写入 `/etc/nginx/sites-available/diaoban` 并启用、移除 `default`；⑥ `pm2 start ecosystem.config.cjs && pm2 save && pm2 startup`。
+
+**Q：部署中踩了哪些坑？**
+A：① `server/package.json` 残留把根项目当依赖的 `"diaoban-qiannian-kehen": "file:.."`，在服务器上 `npm install` 会把整个前端再装一遍；已删除该依赖并重生成 `package-lock.json`，在隔离目录验证 `node_modules` 只含 express 依赖链。② pm2 启动后 `diaoban-api` 显示 online 但 3001 不监听、日志为空：pm2 7 默认 fork 模式会把 `process.argv[1]` 改成 pm2 的 wrapper（`ProcessContainerFork.js`），`server/index.js` 原来用「argv[1] 是否等于本文件」判断是否直接运行，于是没有调用 `listen`。改为 `isDirectRun || process.env.pm_id !== undefined`，并在 `ecosystem.config.cjs` 显式写 `exec_mode: 'fork'`，重启后 `/api/health` 正常。③ 作者反馈华为云「安全组添加规则失败」：但直接 `curl --noproxy '*' http://113.44.172.70/` 返回 200、22/80 端口均可直连，说明默认规则已放通，无需再添加。④ 本机无头 Edge 访问 `http://113.44.172.70/` 报 `net::ERR_BLOCKED_BY_CLIENT`（沙箱 / Edge 对公网 HTTP 导航拦截），而 `curl` 直连正常；改用 `ssh -N -L 127.0.0.1:9490:127.0.0.1:80 root@113.44.172.70` 建隧道，让浏览器走 `http://127.0.0.1:9490/` 访问线上同一套 Nginx + pm2 + DeepSeek 做端到端验证。
+
+**Q：真实 DeepSeek 点评验证结果？**
+A：`/api/health` → `{"ok":true,"configured":true}`；`POST /api/comment` 返回 127 字口语化点评（「后生，刷墨均匀度做到100%、擦印15圈也合适……最想说的是制版那栏『用时0秒、刻净率100%』，这读数不合常理」）。`shot22.mjs`（经隧道，1440 桌面 + 375 手机）：成果页 83 分「一纸印成 · 匠人」→ 点「请师傅点评」1.14 s 出现「AI 师傅」徽标，存档 `{fallback:false, len:127, lang:'zh'}`；手机端 `scrollWidth === innerWidth`，首页桌面 / 手机无溢出、0 JS 报错。截图 `.workbuddy/shots/s22-live-result.png`、`s22-live-m.png`、`s22-live-home.png`。
+
+**Q：发给老师的提交信息？**
+A：仓库 `https://github.com/Leeya99/diaoban-qiannian-kehen`；**可现场试用真实 AI 点评的公开地址 `http://113.44.172.70/`**（华为云，Nginx + Node pm2 + DeepSeek `deepseek-chat`，不需要老师装任何东西）；纯静态备用 `https://leeya99.github.io/diaoban-qiannian-kehen/` 与 `https://diaoban-print.app.workbuddy.host/?sharecode=ZM46GEDAYT`；Agent 工具为 WorkBuddy（含浏览器 / 文件 / 终端能力），模型 DeepSeek-V4.1-Flash 辅助开发，AI 点评用 DeepSeek API（作者自己的 Key，约 1 元级额度即可完成答辩演示）。
+
+**安全提醒**：部署中使用的服务器临时密码、对话中贴出的 DeepSeek Key 与 GitHub PAT 建议在作业提交后重置 / 作废并重新生成；本仓库不含任何密钥（`server/.env` 只存在于服务器，`.gitignore` 已排除）。

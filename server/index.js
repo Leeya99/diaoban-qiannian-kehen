@@ -326,8 +326,9 @@ export function createApp(options = {}) {
   return app
 }
 
-// 直接运行 `node server/index.js` 时启动监听
-const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url
+// 直接运行 `node server/index.js` 时启动监听；pm2 fork 守护时 argv[1] 会被换成 pm2 的 ProcessContainerFork.js，故以 pm_id 识别
+const isDirectRun = !!process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url
+const isMain = isDirectRun || process.env.pm_id !== undefined
 if (isMain) {
   loadDotEnv(path.join(HERE, '.env'))
   const app = createApp()
