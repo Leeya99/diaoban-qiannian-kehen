@@ -198,3 +198,15 @@ A：给了四个并请作者选：① **纯纸色淡出**——整屏宣纸色�
 A：`OpeningBloom.jsx` 减少动效分支删去 `.opening__ink`，只留 `.opening__veil`；`doneTimer` 1900 → 1000 ms、`revealTimer` 380 → 340 ms；`home.css` 删除 `.opening__ink` 与 `openingCalmInk`，`openingCalm` 改 1000 ms（0–18% 保持、随后淡到 0）。系统 reduce 时首屏右上角的「播放完整墨晕 / Play full ink reveal」按钮与 `motionPref` 逻辑原样保留：点了仍播完整 3.4 s 墨滴墨晕，并把本站转场 / 进场动效恢复完整版。`scripts/check-transitions.mjs` 第 14 项改为断言「有 `.opening__veil`、无 `.opening__ink` / `openingCalmInk`」。
 
 **验收（v2.19）**：`npm run check` 全过（数据 2631 + AI 15 + 转场 14 + 服务端 11）；`npm run build` → `index-ByjU10-Q.js` / `index-Y4i9PEAP.css`；`shot21.mjs`（模拟 reduce）：`.opening__ink` 为 0、`.opening__veil` 动画 `1s`，60 ms 纯纸面 → 500 ms 背景画完整露出且无任何黑斑 → 750 ms 题名开始出墨 → 约 1 s 开场卸载、`home-hero` 带 `is-opened`；375 px 无横向溢出；0 报错。文档：`design.md` v2.19（变更记录、3.4.5 第 5 条）、README（首页开场说明、验收 V15）、本记录。
+
+## 十二、提交作业：网页呈现、他人可访问、上传 GitHub，是否需要华为云（2026-12-21）
+
+**Q：作业要以网页呈现、其他人能点开互动，还要传 GitHub，是不是必须买华为云？**
+A：不需要。本站是纯前端单页应用（Vite 构建，`base: './'` + HashRouter，子路径刷新不会 404），三种上线方式都不用华为云：
+1. **WorkBuddy 发布链接**（已上线）：`https://diaoban-print.app.workbuddy.host/?sharecode=ZM46GEDAYT`，手机流量 / 任意 Wi-Fi 都能打开，别人点开就能完整互动。
+2. **GitHub Pages**（免费，随仓库走）：新增 `.github/workflows/deploy.yml`，推送到 `master` 后自动 `npm ci → npm run check → npm run build` 并发布 `dist/`；首次在仓库 Settings → Pages → Source 选「GitHub Actions」即可，地址 `https://<用户名>.github.io/<仓库名>/`。另加 `public/.nojekyll` 避免 Pages 走 Jekyll。
+3. 只有一种情况才需要服务器（如华为云 Flexus 或任意带 Node 的机器）：老师要现场试「AI 师傅点评」的真实大模型输出，需同时跑 `server/` 并配 `DEEPSEEK_API_KEY`；否则纯静态下该按钮仍可点，接口不通时静默改用内置备用点评文案（`build:pages` / `VITE_API_BASE=off` 则置灰）。
+
+**仓库现状**：本地 git 214 个文件、最大 2.1 MB（`generated-images/` 下线稿 PNG），`.workbuddy/` 已在 `.gitignore`，无需再精简即可推送 GitHub；当前无 remote、本机无 `gh`，需作者提供 GitHub 用户名 / 仓库名 / PAT（或自行 `git remote add` + `git push -u origin master`）。
+
+文档：README「部署 → GitHub Pages」改写为 Actions 自动部署口径。

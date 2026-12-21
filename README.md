@@ -110,15 +110,13 @@ npm run check          # = check:data（2631 项）+ check:ai（15 项）+ check
 
 ## 部署
 
-### GitHub Pages（纯静态）
+### GitHub Pages（自动部署，免费，无需服务器）
 
-```bash
-npm run build:pages        # = vite build --mode pages，读 .env.pages → VITE_API_BASE=off
-npx gh-pages -d dist       # 或把 dist/ 推到 gh-pages 分支 / 用 Actions；仓库 Settings → Pages 选该分支
-```
+仓库已带 `.github/workflows/deploy.yml`：推送到 `master` 后自动 `npm ci` → `npm run check` → `npm run build` → 发布 `dist/` 到 Pages。首次只需在仓库 **Settings → Pages → Build and deployment → Source** 选 **GitHub Actions**（或由推送者调用一次 Pages API 开启）。上线地址为 `https://<用户名>.github.io/<仓库名>/`。
 
-- 产物为相对路径（`base: './'`）+ HashRouter，子路径刷新不 404。
-- 纯静态版**没有后端**，成果页「请师傅点评」按钮置灰并提示「完整功能请访问公网演示地址」（且 https 页面无法访问 http 接口，属浏览器混合内容限制）。
+- 产物为相对路径（`base: './'`）+ HashRouter，子路径刷新不 404；`public/.nojekyll` 防止 Pages 走 Jekyll。
+- 纯静态版**没有后端**：成果页「请师傅点评」仍可点击，接口不通时静默改用内置的备用点评文案，其余功能（刻版、印刷、导出图片、本地存档）完全一样；要真实大模型点评才需要带 Key 的后端。
+- 若想显式关掉点评入口：改用 `npm run build:pages`（读 `.env.pages` → `VITE_API_BASE=off`），按钮会置灰并提示去公网演示地址。
 
 ### 华为云 Flexus（完整功能，含 AI 点评）
 
