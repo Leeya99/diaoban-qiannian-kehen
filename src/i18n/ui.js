@@ -42,6 +42,7 @@ export const UI = {
     'home.kicker': '中国雕版印刷技艺 · 交互式研学',
     'home.lead': '一刀一刻，印见千年。',
     'home.scroll': '向下 · 入卷',
+    'home.fullMotion': '播放完整墨晕',
 
     'home.cards.kicker': '四卷 · 从看，到做',
     'home.cards.title': '沿着刻痕，走一圈',
@@ -481,6 +482,7 @@ export const UI = {
     'home.kicker': 'WOODBLOCK PRINTING · A FIELD GUIDE',
     'home.lead': 'One cut, one carve — a thousand years in print.',
     'home.scroll': 'Scroll · Enter',
+    'home.fullMotion': 'Play full ink reveal',
 
     'home.cards.kicker': 'FOUR VOLUMES · FROM LOOKING TO MAKING',
     'home.cards.title': 'Follow the Cut Traces',

@@ -206,7 +206,7 @@ html[lang="zh-CN"] .home-hero__lead {
   height: 100%;
 }
 
-/* 减少动态效果：宣纸色蒙版轻柔淡出，不播墨滴与墨晕 */
+/* 减少动态效果（v2.18）：不播墨滴坠落与扩散，只留一团墨痕随宣纸蒙版渐显渐隐（约 1.9 秒，纯透明度变化） */
 .opening--calm {
   pointer-events: none;
 }
@@ -215,18 +215,86 @@ html[lang="zh-CN"] .home-hero__lead {
   position: absolute;
   inset: 0;
   background: var(--paper-100);
-  animation: openingCalm 700ms var(--ease-soft) both;
+  animation: openingCalm 1900ms var(--ease-soft) both;
 }
 
 @keyframes openingCalm {
   0% {
     opacity: 1;
   }
-  45% {
-    opacity: 0.72;
+  24% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
+  }
+}
+
+/* 墨痕：一团落在宣纸中央的墨，墨核 + 两片淡墨晕 + 外圈湿墨边；只做透明度渐显渐隐，不复刻坠落与扩散 */
+.opening__ink {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: clamp(180px, 34vmin, 320px);
+  aspect-ratio: 1.36;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(ellipse 23% 19% at 50% 50%, rgba(26, 23, 20, 0.92) 0%, rgba(26, 23, 20, 0.6) 40%, rgba(26, 23, 20, 0) 92%),
+    radial-gradient(ellipse 38% 30% at 42% 46%, rgba(38, 32, 27, 0.26) 0%, rgba(38, 32, 27, 0) 78%),
+    radial-gradient(ellipse 44% 36% at 60% 58%, rgba(38, 32, 27, 0.2) 0%, rgba(38, 32, 27, 0) 76%),
+    radial-gradient(ellipse 26% 34% at 68% 42%, rgba(38, 32, 27, 0.14) 0%, rgba(38, 32, 27, 0) 82%),
+    radial-gradient(ellipse 62% 22% at 46% 66%, rgba(58, 52, 44, 0.12) 0%, rgba(58, 52, 44, 0) 86%);
+  filter: blur(1.4px);
+  mix-blend-mode: multiply;
+  animation: openingCalmInk 1900ms var(--ease-soft) both;
+}
+
+@keyframes openingCalmInk {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  54% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 系统「减少动态效果」时首屏右上角的小入口：用户主动要求才播完整墨晕 */
+.home-hero__motion {
+  position: absolute;
+  top: clamp(16px, 3.2vh, 28px);
+  right: clamp(16px, 3.6vw, 48px);
+  z-index: 4;
+  padding: 6px 2px;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--ink-700);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(58, 52, 44, 0.35);
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease-soft),
+    border-color var(--dur-hover) var(--ease-soft);
+}
+
+.home-hero__motion:hover,
+.home-hero__motion:focus-visible {
+  color: var(--ink-900);
+  border-color: var(--ink-900);
+}
+
+/* 窄屏：让到横排题名下一行右侧，不与题名相挤 */
+@media (max-width: 767px) {
+  .home-hero__motion {
+    top: 68px;
+    right: 20px;
   }
 }
 

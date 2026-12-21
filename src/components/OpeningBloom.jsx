@@ -150,7 +150,7 @@ export default function OpeningBloom({ reduced = false, onReveal, onDone }) {
     const host = hostRef.current
     const canvas = canvasRef.current
 
-    // 减少动态效果：不播墨滴与墨晕，只留一层宣纸色蒙版轻柔淡出（约 0.7 秒）
+    // 减少动态效果：不播墨滴坠落与扩散，只留一团静态墨痕随宣纸蒙版渐显渐隐（约 1.9 秒，全程无位移/缩放）
     if (reduced) {
       let finished = false
       const finish = () => {
@@ -159,8 +159,8 @@ export default function OpeningBloom({ reduced = false, onReveal, onDone }) {
         onRevealRef.current?.()
         onDoneRef.current?.()
       }
-      const revealTimer = setTimeout(() => onRevealRef.current?.(), 140)
-      const doneTimer = setTimeout(finish, 720)
+      const revealTimer = setTimeout(() => onRevealRef.current?.(), 380)
+      const doneTimer = setTimeout(finish, 1900)
       const onKey = (e) => {
         if (e.key === 'Escape') {
           clearTimeout(revealTimer)
@@ -273,6 +273,7 @@ export default function OpeningBloom({ reduced = false, onReveal, onDone }) {
     return (
       <div className="opening opening--calm" aria-hidden="true">
         <div className="opening__veil" />
+        <div className="opening__ink" />
       </div>
     )
   }

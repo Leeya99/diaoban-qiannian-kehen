@@ -458,8 +458,8 @@ html[lang="en"] .about-log__text {
 
 /* 减少动效：平滑滚动交给 CSS 之外的分支处理，这里只关过渡 */
 @media (prefers-reduced-motion: reduce) {
-  .about__toc-item,
-  .about-source__link {
+  html:not([data-motion="full"]) .about__toc-item,
+  html:not([data-motion="full"]) .about-source__link {
     transition: none;
   }
 }

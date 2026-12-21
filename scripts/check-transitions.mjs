@@ -135,4 +135,19 @@ ok('减少动效模式保留时间线（.gf--calm 仅弱化位移 / 缩放 / 弹
   assert.ok(css.includes('@keyframes trSealPressCalm'))
 })
 
-console.log(`转场配置与骨架（v2.15）：${passed} 项校验通过`)
+ok('减少动效开场仍留静态墨痕，并可一键播放完整墨晕（v2.18）', () => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+  const bloom = readFileSync(resolve(root, 'src/components/OpeningBloom.jsx'), 'utf8')
+  const home = readFileSync(resolve(root, 'src/pages/Home.jsx'), 'utf8')
+  const homeCss = readFileSync(resolve(root, 'src/styles/home.css'), 'utf8')
+  const globalCss = readFileSync(resolve(root, 'src/styles/global.css'), 'utf8')
+  const pref = readFileSync(resolve(root, 'src/utils/motionPref.js'), 'utf8')
+  assert.ok(bloom.includes('opening__ink'), '降级开场缺墨痕层')
+  assert.ok(homeCss.includes('.opening__ink') && homeCss.includes('@keyframes openingCalmInk'))
+  assert.ok(home.includes('setMotionPref') && home.includes("home.fullMotion"))
+  assert.ok(pref.includes("data-motion") && pref.includes('subscribeMotion'))
+  assert.ok(globalCss.includes('html:not([data-motion="full"])'), '全局降级规则未给主动开启让路')
+  assert.ok(UI.zh['home.fullMotion'] && UI.en['home.fullMotion'])
+})
+
+console.log(`转场配置与骨架（v2.15 / v2.18）：${passed} 项校验通过`)

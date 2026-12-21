@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import OpeningBloom from '../components/OpeningBloom.jsx'
 import { useLang } from '../i18n/LangContext.jsx'
 import { useReducedMotion } from '../utils/useReducedMotion.js'
+import { setMotionPref } from '../utils/motionPref.js'
 import { useWork } from '../context/WorkContext.jsx'
 import { asset } from '../utils/asset.js'
 
@@ -72,6 +73,12 @@ export default function Home() {
   const cardsRef = useRef(null)
   const reveal = useCallback(() => setOpened(true), [])
   const finishBloom = useCallback(() => setBloomGone(true), [])
+  // v2.18：系统「减少动态效果」下可主动播放完整墨晕（记住选择；各页动效一并恢复）
+  const enableFullMotion = useCallback(() => {
+    setOpened(false)
+    setBloomGone(false)
+    setMotionPref('full')
+  }, [])
 
   // 四张入口卡片：进入视口时依次浮现（IntersectionObserver）
   useEffect(() => {
@@ -157,6 +164,12 @@ export default function Home() {
             ) : null}
           </div>
         </div>
+
+        {reduced ? (
+          <button type="button" className="home-hero__motion" onClick={enableFullMotion}>
+            {t('home.fullMotion')}
+          </button>
+        ) : null}
 
         <p className="home-hero__scroll" aria-hidden="true">
           {t('home.scroll')}

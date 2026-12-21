@@ -166,3 +166,22 @@ A：原 `OpeningBloom.jsx` 总长仅 1.9 s：墨滴小（3.8×7 px）、无拖�
 **验收（v2.17）**：`npm run check` 全过（数据 2631 + AI 客户端 15 + 转场 13 + 服务端 11）；`npm run build` → `index-RE5PRKbQ.js` / `index-B38gBZhl.css`；`shot19c.mjs`：守艺之人 7 组 14 卡、`.group-note` 0 处、正文无「备注」及旧备注文字、无横溢、0 报错；`shot19b.mjs` 录屏逐帧目检：墨滴带尾坠落 → 溅墨环与残墨 → 湿墨边推开的墨晕 → 题名逐字出墨 → 约 3.4 s 收净。文档：`design.md` v2.17（变更记录、3.4.5、A.3）、README（版本、检查项数、验收 V14）、本记录。
 
 
+
+## 十、电脑看不到墨痕：减少动效降级与站内一键开启完整动效 v2.18（2026-12-21）
+
+**Q：v2.17 不是刚把首页开场延长到 3.4 s 吗，为什么作者电脑上还是「看不到墨痕」？**
+A：根因不在动画时长，而在系统偏好。用**有窗口的真实 Edge（不做媒体模拟）**在本机探测 `matchMedia('(prefers-reduced-motion: reduce)').matches` 返回 `true`，注册表 `HKCU\Control Panel\Desktop\WindowMetrics\MinAnimate=0`（Windows 动画效果关闭）。Windows 关闭动画效果时，Chromium 内核浏览器会向所有网站报告「减少动态效果」。本站从 v2.3 起在 reduce 下把首页开场降级为 0.7 s 宣纸蒙版淡出（不挂 Canvas、不画墨滴与墨晕），转场走 `.gf--calm`，所以这台电脑上首页完全看不到墨迹——延长到 3.4 s 的完整墨晕只有系统开启动画效果的访客才看得到。此前无头测试一直「看到墨痕」，是因为脚本用 `Emulation.setEmulatedMedia` 强制成了 `no-preference`，掩盖了这个真实环境差异。
+
+**Q：怎么改的？**
+A：
+1. **降级开场仍见墨痕**：`OpeningBloom.jsx` 的 reduced 分支新增 `.opening__ink`；`home.css` 里宣纸蒙版 `openingCalm` 改为 1.9 s（前 24% 保持、随后渐隐），墨痕 `openingCalmInk` 0 → 1（18%）→ 保持（54%）→ 0；墨痕用五片错位径向渐变（墨核 + 几片淡墨晕，`mix-blend-mode: multiply`，`blur(1.4px)`）叠成不规则墨渍，只动透明度，无位移 / 缩放 / 扩散。题名出墨从 0.14 s 推迟到 0.38 s。
+2. **站内主动开启完整动效**：新增 `src/utils/motionPref.js`（`localStorage['diaoban.motion.v1']='full'`，同步 `<html data-motion="full">`，订阅通知）；`useReducedMotion.js` 改为「系统 reduce 且未选 full」才为 true，并监听偏好变化；`Home.jsx` 在 reduced 时于首屏右上角渲染 `.home-hero__motion` 按钮（文案 `home.fullMotion`：播放完整墨晕 / Play full ink reveal），点击重置 `opened / bloomGone` 并写入 full → 立即重播完整 3.4 s 墨晕（`OpeningBloom` 以 `reduced=false` 重挂载），随后进模块的转场也恢复完整动效（不再 `.gf--calm`）。只看本站、不改系统设置；≤767px 按钮下移到题名下一行（top 68px）。
+3. **CSS 让路**：`global.css`（全局压动画时限）、`transition.css`（页面进场淡入）、`about.css`（关于页过渡）三处 `@media (prefers-reduced-motion: reduce)` 规则加 `html:not([data-motion="full"])` 前缀，主动开启后不再被压成 0.01ms。
+
+**踩坑与修复（v2.18）**：
+- 先只改 `useReducedMotion` 的逻辑不够：三处 CSS 媒体查询仍按系统 reduce 生效，即使 JS 不降级，全局 `*:not(...)` 规则仍会把动画压成 0.01ms；必须同时给 `html[data-motion="full"]` 让路。
+- 有窗口但移出屏幕（`--window-position=-2400,-2400`）的 Edge 无法做 CDP 录屏（0 帧、定时器被节流），真实偏好探测只用于 `matchMedia` 判定；画面复核改回无头 Edge + 模拟 reduce。
+- 初版降级墨痕是对称椭圆 + 同心环，截图看着像「眼睛 / 靶心」；去掉闭合环、改成错位淡墨晕片并加大模糊后才像墨渍。
+- 375px 下按钮与横排题名挤在同一行（rect 相接）；加 ≤767px 断点让到下一行右侧后不重叠、无溢出。
+
+**验收（v2.18）**：`npm run check` 全过（数据 2631 + AI 客户端 15 + 转场 14 + 服务端 11；`check-transitions.mjs` 新增 1 项）；`npm run build` → `index-b5NqfxE8.js` / `index-C35Ho1n1.css`；`shot20b.mjs`（模拟 reduce）：0.52 s 纸面墨团 → 0.9 s 蒙版化开墨痕压在背景画 → 1.8 s 淡去；点按钮后 `pref=full / data-motion=full`、canvas 出现，0.6 s 墨滴带尾 → 1.7 s 墨晕湿墨边 → 2.5 s 题名出墨 → 3.4 s 收净；再进 `#/history` 转场类名 `gf tr tr--goldfish`（无 `gf--calm`）；`shot20c.mjs`：375 px 降级开场无横溢、按钮 rect 在题名下一行、英文文案正确；0 报错。文档：`design.md` v2.18（变更记录、3.4.5 第 5 条）、README（转场段后增首页开场说明、检查项数、验收 V15）、本记录。

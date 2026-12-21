@@ -696,8 +696,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page--enter .page-head > *,
-  .page--enter > section > :not(.page-head) {
+  html:not([data-motion="full"]) .page--enter .page-head > *,
+  html:not([data-motion="full"]) .page--enter > section > :not(.page-head) {
     animation: pageFade 280ms linear backwards;
     animation-delay: 0ms;
   }

@@ -18,6 +18,8 @@
 
 **转场**：从首页进入任意板块，播「金鱼木版水印」转场；板块之间跳转则换播目标板块自己的国画转场——千年雕版 = 版心鱼尾、版上乾坤 = 宝相花、守艺之人 = 丹顶鹤、亲手一试 = 朱文印「千年刻痕」、关于 = 墨竹朱印。时长统一 5.75 s，点击 / Esc / Enter / 空格可跳过；`prefers-reduced-motion` 下保留整条时间线，只去掉位移与弹跳。
 
+**首页开场**：整屏墨晕（3.4 s）——墨滴带尾坠下、落点溅墨、湿墨边推开的墨晕露出背景画，题名逐字出墨；可点右上角「跳过开场」或按 Esc。若系统关闭了动画效果（浏览器会报告 `prefers-reduced-motion: reduce`），开场降级为 1.9 s 宣纸淡出 + 一团静态墨痕；此时首屏右上角另给「播放完整墨晕」按钮，点一下即可立即重播完整墨晕，并让本站转场 / 进场动效恢复完整版（记在本站 `localStorage`，不改系统设置）。
+
 | 成果页与 AI 点评 | 印品（1320 px）与导出图（1800 px + 页脚） |
 |---|---|
 | ![成果页](docs/screenshots/10-result.webp) | ![AI 师傅点评](docs/screenshots/11-ai-master-comment.webp) |
@@ -36,7 +38,7 @@
 
 ```
 .
-├── design.md               设计主档（v2.17，含变更记录、公式口径、素材来源附录）
+├── design.md               设计主档（v2.18，含变更记录、公式口径、素材来源附录）
 ├── step-1.md ~ step-8.md   分步任务与完成记录
 ├── QA_History.md           开发过程中的关键问答、问题与修复、验收自测
 ├── README.md
@@ -48,7 +50,7 @@
 ├── scripts/
 │   ├── check-data.mjs      数据与评分公式校验（2631 项）
 │   ├── check-ai.mjs        AI 点评客户端离线检查（15 项）
-│   ├── check-transitions.mjs  转场配置 / 样式骨架 / 15 张色版检查（13 项）
+│   ├── check-transitions.mjs  转场配置 / 样式骨架 / 15 张色版 / 降级墨痕与主动开启动效检查（14 项）
 │   └── deploy.sh           华为云部署脚本（构建 → 上传 → Nginx → 可选 pm2）
 ├── server/                 AI 师傅点评接口（Express 单文件）
 │   ├── index.js / index.test.js / package.json
@@ -81,7 +83,7 @@ npm install --prefix server
 node server/index.js   # http://127.0.0.1:3001（或 npm run server）
 
 # 校验与测试
-npm run check          # = check:data（2631 项）+ check:ai（15 项）+ check:transitions（13 项）+ server 离线测试（11 项）
+npm run check          # = check:data（2631 项）+ check:ai（15 项）+ check:transitions（14 项）+ server 离线测试（11 项）
 ```
 
 `npm run dev` / `npm run preview` 已把 `/api` 代理到 `127.0.0.1:3001`，所以本地不用配置跨域。
@@ -149,7 +151,7 @@ DEPLOY_HOST=root@<公网IP> ./scripts/deploy.sh --with-api
 - **AI 辅助开发**：本项目的代码与文档在 AI 编程助手协助下完成，作者负责选题、内容核实、设计与验收。
 - **AI 师傅点评**：成果页「请师傅点评」把四项读数发送到本站后端，由 DeepSeek 生成一段拟人化的老师傅口吻点评，属**生成内容**而非史实或专业鉴定；模型未配置 / 超时 / 限流时显示站内固定的兜底文案（界面标明「师傅这会儿正忙，先替他说一句」），点评结果只保存在本机浏览器，不会上传或分享印品图。
 
-## 验收结果（2026-12-20，v2.15–v2.17 补充 12-21）
+## 验收结果（2026-12-20，v2.15–v2.18 补充 12-21）
 
 | 编号 | 标准 | 结果与证据 |
 |---|---|---|
@@ -164,11 +166,13 @@ DEPLOY_HOST=root@<公网IP> ./scripts/deploy.sh --with-api
 | V9 | 首屏 < 3 秒（2 Mbps 模拟） | 通过：CDP 限速 2 Mbps、禁用缓存、全新 profile：FCP 1.87 s、DOMContentLoaded 1.78 s；完全加载 10.2 s 主要为首屏书法字体分片在后台补齐（不影响阅读） |
 | V10 | 全新目录 `npm ci && npm run build` 成功 | 通过：本地 clone 仓库 → `npm ci`（72 包）→ 构建成功（同产物哈希 `index-AL5UXmdX.js` / `index-CA5SVq_5.css`） |
 | V11 | 中英切换完整、刷新保持 | 通过：`shot10/12/13` 中英界面；成果页英文点评、英文兜底；`html lang` 同步 |
-| V12 | 转场：首页出发播金鱼，板块之间各播专属国画转场，5.75 s、可跳过、少量动效可用 | 通过：`npm run check:transitions` 13 项；`shot15.mjs` 六次转场实测 5752–5768 ms、点击跳过 27 ms、回首页 / 刷新不播、减少动效保留时间线、英文文案与 375 px 无横溢、0 报错；`shot16.mjs` 关键帧逐图案目检；`shot17.mjs` 顶部小字去重复查（宋版版式 · 版心鱼尾 / 饾版分色 · 宝相花 / 笺谱墨线 · 丹顶鹤 / 阳文反字 · 朱文印 · 千年刻痕 / 文人写意 · 墨竹朱印） |
+| V12 | 转场：首页出发播金鱼，板块之间各播专属国画转场，5.75 s、可跳过、少量动效可用 | 通过：`npm run check:transitions` 14 项（v2.18 增 1 项）；`shot15.mjs` 六次转场实测 5752–5768 ms、点击跳过 27 ms、回首页 / 刷新不播、减少动效保留时间线、英文文案与 375 px 无横溢、0 报错；`shot16.mjs` 关键帧逐图案目检；`shot17.mjs` 顶部小字去重复查（宋版版式 · 版心鱼尾 / 饾版分色 · 宝相花 / 笺谱墨线 · 丹顶鹤 / 阳文反字 · 朱文印 · 千年刻痕 / 文人写意 · 墨竹朱印） |
 | V13 | 关于页：项目说明、资料来源、图片与素材许可、AI 使用声明、更新记录齐全，中英与手机端可读 | 通过：`shot18.mjs` 桌面全文 5275 px、五节齐全（资料来源 20 条分三类）、点「更新记录」后 `location.hash` 仍为 `#/about`、焦点落在 `about-log-h`、390 px 无横向溢出、0 报错；截图 `docs/screenshots/16-about.webp` |
 | V14 | 守艺之人不再出现组内「备注」小字；首页开场墨晕延长至 3.4 s 且更明显 | 通过：`shot19c.mjs` 7 组 14 卡、`.group-note` 0 处、正文无「备注」与旧备注文字、无横向溢出；`shot19b.mjs` 录屏逐帧确认墨滴带尾 → 溅环残墨 → 湿墨边墨晕 → 题名逐字出墨 → 约 3.4 s 收净，0 报错 |
 
-> 说明：`npm run check` 可一键复跑离线校验（数据 2631 + AI 客户端 15 + 转场 13 + 服务端 11）。
+| V15 | 减少动效（如系统关闭动画效果）下仍看得到墨痕；首页可一键播放完整墨晕并恢复全站完整动效 | 通过：真实有窗口 Edge 在本机测得 `prefers-reduced-motion: reduce`（`MinAnimate=0`）；`shot20b.mjs` 降级开场 0.52 s 墨痕初显 → 0.9 s 压在背景画上 → 1.8 s 淡去；点「播放完整墨晕」后 `pref=full / data-motion=full`，0.6 s 墨滴带尾、1.7 s 墨晕湿墨边、2.5 s 题名出墨、3.4 s 收净，随后进「千年雕版」转场为 `gf tr tr--goldfish`（非 `gf--calm`）；`shot20c.mjs` 375 px 无横向溢出、英文「Play full ink reveal」；0 报错 |
+
+> 说明：`npm run check` 可一键复跑离线校验（数据 2631 + AI 客户端 15 + 转场 14 + 服务端 11）。
 
 ## 已知限制
 

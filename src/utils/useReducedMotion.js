@@ -1,17 +1,25 @@
 import { useEffect, useState } from 'react'
+import { getMotionPref, subscribeMotion, syncMotionAttr } from './motionPref.js'
 
-// 系统「减少动态效果」偏好：初始值同步读取，运行中变化也会更新
+// 是否按「减少动态效果」降级：系统偏好为 reduce 且用户没有在站内主动选择完整动效
+const isReduced = () =>
+  getMotionPref() !== 'full' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+// v2.18：系统偏好变化或站内「播放完整墨晕」切换后，各页通过 subscribeMotion 立即同步
 export function useReducedMotion() {
-  const [reduced, setReduced] = useState(
-    () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  )
+  const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && isReduced())
 
   useEffect(() => {
+    syncMotionAttr()
+    const sync = () => setReduced(isReduced())
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-    if (!mq) return undefined
-    const onChange = () => setReduced(mq.matches)
-    mq.addEventListener?.('change', onChange)
-    return () => mq.removeEventListener?.('change', onChange)
+    mq?.addEventListener?.('change', sync)
+    const unsub = subscribeMotion(sync)
+    sync()
+    return () => {
+      mq?.removeEventListener?.('change', sync)
+      unsub()
+    }
   }, [])
 
   return reduced

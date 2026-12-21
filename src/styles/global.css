@@ -788,19 +788,21 @@ html[lang="zh-CN"] .drawer__label {
 
 /* ============================================================
    减少动态效果
+   v2.18：用户在站内主动点了「播放完整墨晕」后 <html data-motion="full">，
+   以下降级规则整体让路（仅影响本站，不改系统设置）。
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not([data-motion="full"]) {
     scroll-behavior: auto;
   }
 
   /* 金鱼转场（.gf）、首页开场（.opening）与亲手一试（.practice-app）除外：
      - 转场在减少动效下保留完整节奏，只做弱化（无缩放、纯淡入）；
-     - 首页开场只留宣纸蒙版淡出；
+     - 首页开场只留宣纸蒙版淡出与一团静态墨痕；
      - 实践模块的翻转、刨木、刻刀与辅助动画都是用户主动触发的操作反馈，保留原时长 */
-  *:not(.gf, .gf *, .opening, .opening *, .practice-app, .practice-app *),
-  *::before,
-  *::after {
+  html:not([data-motion="full"]) *:not(.gf, .gf *, .opening, .opening *, .practice-app, .practice-app *),
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
