@@ -19,3 +19,7 @@ npm-debug.log*
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# 发布卡片与脑图笔记（本地用，不入库）
+.wbapp_*.genie
+*.miora
