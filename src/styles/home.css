@@ -206,7 +206,7 @@ html[lang="zh-CN"] .home-hero__lead {
   height: 100%;
 }
 
-/* 减少动态效果（v2.18）：不播墨滴坠落与扩散，只留一团墨痕随宣纸蒙版渐显渐隐（约 1.9 秒，纯透明度变化） */
+/* 减少动态效果（v2.19）：不做墨团，也不播墨滴坠落与扩散；宣纸色蒙版约 1 秒淡出，题名与背景画直接浮现（纯透明度变化） */
 .opening--calm {
   pointer-events: none;
 }
@@ -215,48 +215,14 @@ html[lang="zh-CN"] .home-hero__lead {
   position: absolute;
   inset: 0;
   background: var(--paper-100);
-  animation: openingCalm 1900ms var(--ease-soft) both;
+  animation: openingCalm 1000ms var(--ease-soft) both;
 }
 
 @keyframes openingCalm {
   0% {
     opacity: 1;
   }
-  24% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-/* 墨痕：一团落在宣纸中央的墨，墨核 + 两片淡墨晕 + 外圈湿墨边；只做透明度渐显渐隐，不复刻坠落与扩散 */
-.opening__ink {
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  width: clamp(180px, 34vmin, 320px);
-  aspect-ratio: 1.36;
-  transform: translate(-50%, -50%);
-  background:
-    radial-gradient(ellipse 23% 19% at 50% 50%, rgba(26, 23, 20, 0.92) 0%, rgba(26, 23, 20, 0.6) 40%, rgba(26, 23, 20, 0) 92%),
-    radial-gradient(ellipse 38% 30% at 42% 46%, rgba(38, 32, 27, 0.26) 0%, rgba(38, 32, 27, 0) 78%),
-    radial-gradient(ellipse 44% 36% at 60% 58%, rgba(38, 32, 27, 0.2) 0%, rgba(38, 32, 27, 0) 76%),
-    radial-gradient(ellipse 26% 34% at 68% 42%, rgba(38, 32, 27, 0.14) 0%, rgba(38, 32, 27, 0) 82%),
-    radial-gradient(ellipse 62% 22% at 46% 66%, rgba(58, 52, 44, 0.12) 0%, rgba(58, 52, 44, 0) 86%);
-  filter: blur(1.4px);
-  mix-blend-mode: multiply;
-  animation: openingCalmInk 1900ms var(--ease-soft) both;
-}
-
-@keyframes openingCalmInk {
-  0% {
-    opacity: 0;
-  }
   18% {
-    opacity: 1;
-  }
-  54% {
     opacity: 1;
   }
   100% {

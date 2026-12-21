@@ -185,3 +185,16 @@ A：
 - 375px 下按钮与横排题名挤在同一行（rect 相接）；加 ≤767px 断点让到下一行右侧后不重叠、无溢出。
 
 **验收（v2.18）**：`npm run check` 全过（数据 2631 + AI 客户端 15 + 转场 14 + 服务端 11；`check-transitions.mjs` 新增 1 项）；`npm run build` → `index-b5NqfxE8.js` / `index-C35Ho1n1.css`；`shot20b.mjs`（模拟 reduce）：0.52 s 纸面墨团 → 0.9 s 蒙版化开墨痕压在背景画 → 1.8 s 淡去；点按钮后 `pref=full / data-motion=full`、canvas 出现，0.6 s 墨滴带尾 → 1.7 s 墨晕湿墨边 → 2.5 s 题名出墨 → 3.4 s 收净；再进 `#/history` 转场类名 `gf tr tr--goldfish`（无 `gf--calm`）；`shot20c.mjs`：375 px 降级开场无横溢、按钮 rect 在题名下一行、英文文案正确；0 报错。文档：`design.md` v2.18（变更记录、3.4.5 第 5 条）、README（转场段后增首页开场说明、检查项数、验收 V15）、本记录。
+
+## 十一、降级开场「像糊了一团」：改为纯宣纸色淡出 v2.19（2026-12-21）
+
+**Q：v2.18 加的静态墨痕不是解决「看不到墨痕」了吗，为什么又改？**
+A：作者看过实际画面后反馈「这个开场有点丑……像糊了一团东西」。原因在做法：那团墨痕是 CSS 径向渐变叠几片淡晕再加 `blur(1.4px)` 拼出来的，没有宣纸吸墨的毛边、飞白与纹理，压在整幅手绘背景画正中央就是一块发虚的黑斑，像污渍不像落墨。静态画面下它既没有动态的「晕开」来解释自己，又抢了背景画的主体，反而比不放更糟。
+
+**Q：考虑过哪些替代方案？**
+A：给了四个并请作者选：① **纯纸色淡出**——整屏宣纸色约 1 s 淡出，题名与背景画直接浮现，零位移零黑块；② **题签落款**——纸幕上先淡入竖排小字题签与一方朱印，再淡出露首屏；③ **版框界行**——先用淡墨线描出宋版版框（四周双边、界行、版心鱼尾）再淡出；④ **整版刷墨**——整屏均匀淡入一层淡墨再整屏淡出，只有整体明暗呼吸。作者选了 ①。
+
+**Q：怎么改的？**
+A：`OpeningBloom.jsx` 减少动效分支删去 `.opening__ink`，只留 `.opening__veil`；`doneTimer` 1900 → 1000 ms、`revealTimer` 380 → 340 ms；`home.css` 删除 `.opening__ink` 与 `openingCalmInk`，`openingCalm` 改 1000 ms（0–18% 保持、随后淡到 0）。系统 reduce 时首屏右上角的「播放完整墨晕 / Play full ink reveal」按钮与 `motionPref` 逻辑原样保留：点了仍播完整 3.4 s 墨滴墨晕，并把本站转场 / 进场动效恢复完整版。`scripts/check-transitions.mjs` 第 14 项改为断言「有 `.opening__veil`、无 `.opening__ink` / `openingCalmInk`」。
+
+**验收（v2.19）**：`npm run check` 全过（数据 2631 + AI 15 + 转场 14 + 服务端 11）；`npm run build` → `index-ByjU10-Q.js` / `index-Y4i9PEAP.css`；`shot21.mjs`（模拟 reduce）：`.opening__ink` 为 0、`.opening__veil` 动画 `1s`，60 ms 纯纸面 → 500 ms 背景画完整露出且无任何黑斑 → 750 ms 题名开始出墨 → 约 1 s 开场卸载、`home-hero` 带 `is-opened`；375 px 无横向溢出；0 报错。文档：`design.md` v2.19（变更记录、3.4.5 第 5 条）、README（首页开场说明、验收 V15）、本记录。

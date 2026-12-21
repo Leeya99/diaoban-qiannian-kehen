@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../i18n/LangContext.jsx'
 
-// 首页开场（v2.3；v2.17 延长并加重墨色）：整屏墨晕开场
-// 序列（约 3.4 秒）：宣纸蒙版 → 墨滴自上方坠下（带墨尾）→ 落点溅墨与墨晕向四周散开、露出下面的背景画 → 湿墨边渐隐
-// 可点「跳过开场」或按 Esc 立即结束；减少动态效果时由父组件直接不挂载本组件。
+// 首页开场（v2.3；v2.17 延长并加重墨色；v2.19 减少动效版改为纯纸色淡出）
+// 完整动效（约 3.4 秒）：宣纸蒙版 → 墨滴自上方坠下（带墨尾）→ 落点溅墨与墨晕向四周散开、露出下面的背景画 → 湿墨边渐隐
+// 可点「跳过开场」或按 Esc 立即结束；减少动态效果时只留宣纸色蒙版约 1 秒淡出（不画墨团），题名与背景画直接浮现。
 //
 // 实现要点：canvas 盖在首屏背景画之上、题名文案之下；
 // 用 destination-out 的径向渐变把「宣纸蒙版」按半径擦开，再沿洞口补一圈湿墨边与一道溅墨环。
@@ -150,7 +150,8 @@ export default function OpeningBloom({ reduced = false, onReveal, onDone }) {
     const host = hostRef.current
     const canvas = canvasRef.current
 
-    // 减少动态效果：不播墨滴坠落与扩散，只留一团静态墨痕随宣纸蒙版渐显渐隐（约 1.9 秒，全程无位移/缩放）
+    // 减少动态效果：不播墨滴坠落与扩散，也不摆静态墨团（CSS 径向渐变糊出来像一团脏东西，v2.19 删除）；
+    // 只留宣纸色蒙版约 1 秒淡出，题名与背景画直接浮现（纯透明度变化，无位移 / 缩放）
     if (reduced) {
       let finished = false
       const finish = () => {
@@ -159,8 +160,8 @@ export default function OpeningBloom({ reduced = false, onReveal, onDone }) {
         onRevealRef.current?.()
         onDoneRef.current?.()
       }
-      const revealTimer = setTimeout(() => onRevealRef.current?.(), 380)
-      const doneTimer = setTimeout(finish, 1900)
+      const revealTimer = setTimeout(() => onRevealRef.current?.(), 340)
+      const doneTimer = setTimeout(finish, 1000)
       const onKey = (e) => {
         if (e.key === 'Escape') {
           clearTimeout(revealTimer)
@@ -273,7 +274,6 @@ export default function OpeningBloom({ reduced = false, onReveal, onDone }) {
     return (
       <div className="opening opening--calm" aria-hidden="true">
         <div className="opening__veil" />
-        <div className="opening__ink" />
       </div>
     )
   }
