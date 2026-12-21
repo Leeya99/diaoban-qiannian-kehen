@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../i18n/LangContext.jsx'
 
-// 首页开场（v2.3）：整屏墨晕开场
-// 序列（约 1.9 秒）：宣纸蒙版 → 墨滴自上方坠下 → 落点墨晕向四周散开、露出下面的背景画
+// 首页开场（v2.3；v2.17 延长并加重墨色）：整屏墨晕开场
+// 序列（约 3.4 秒）：宣纸蒙版 → 墨滴自上方坠下（带墨尾）→ 落点溅墨与墨晕向四周散开、露出下面的背景画 → 湿墨边渐隐
 // 可点「跳过开场」或按 Esc 立即结束；减少动态效果时由父组件直接不挂载本组件。
 //
 // 实现要点：canvas 盖在首屏背景画之上、题名文案之下；
-// 用 destination-out 的径向渐变把「宣纸蒙版」按半径擦开，再沿洞口补一圈湿墨边。
+// 用 destination-out 的径向渐变把「宣纸蒙版」按半径擦开，再沿洞口补一圈湿墨边与一道溅墨环。
 
-const DURATION = 1900 // 总时长（ms）
-const REVEAL_AT = 0.4 // 题名开始出墨（≈ 760ms，此时墨晕已盖过题名区）
+const DURATION = 3400 // 总时长（ms），较 v2.3 的 1.9 s 延长，让落墨与晕开看得更清楚
+const REVEAL_AT = 0.42 // 题名开始出墨（≈ 1.43 s，此时墨晕已盖过题名区）
 
 const PAPER = '#f2eada' // 与 --paper-100 宣纸底色一致
 const INK = '26, 23, 20'
@@ -36,8 +36,8 @@ function draw(ctx, w, h, p) {
   const far = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy))
   const maxR = far / SOLID + 24 // 擦到 maxR 时四角也被完全擦净
 
-  // 墨晕扩散
-  const spread = easeOut(seg(p, 0.16, 0.92))
+  // 墨晕扩散（v2.17：拉长到 0.14–0.94，起手更从容）
+  const spread = easeOut(seg(p, 0.14, 0.94))
   const R = maxR * spread
 
   if (R > 0.5) {
@@ -63,28 +63,29 @@ function draw(ctx, w, h, p) {
     }
     ctx.restore()
 
-    // ② 湿墨边：沿洞口一圈墨色，随散开渐淡
-    const edgeFade = 1 - seg(p, 0.55, 0.96)
+    // ② 湿墨边：沿洞口一圈墨色，随散开渐淡（v2.17 加宽加浓，从 0.72R 起晕）
+    const edgeFade = 1 - seg(p, 0.58, 0.96)
     if (edgeFade > 0.01) {
-      const a = 0.36 * edgeFade
-      const g = ctx.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * 1.04)
+      const a = 0.5 * edgeFade
+      const g = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.08)
       g.addColorStop(0, `rgba(${INK}, 0)`)
-      g.addColorStop(0.5, `rgba(${INK}, ${a * 0.25})`)
-      g.addColorStop(0.8, `rgba(${INK}, ${a})`)
-      g.addColorStop(0.93, `rgba(${INK}, ${a * 0.55})`)
+      g.addColorStop(0.42, `rgba(${INK}, ${a * 0.2})`)
+      g.addColorStop(0.74, `rgba(${INK}, ${a})`)
+      g.addColorStop(0.88, `rgba(${INK}, ${a * 0.6})`)
+      g.addColorStop(0.96, `rgba(${INK}, ${a * 0.16})`)
       g.addColorStop(1, `rgba(${INK}, 0)`)
       ctx.fillStyle = g
       ctx.beginPath()
-      ctx.arc(cx, cy, R * 1.04, 0, Math.PI * 2)
+      ctx.arc(cx, cy, R * 1.08, 0, Math.PI * 2)
       ctx.fill()
     }
   }
 
   // ③ 落点残墨：墨滴撞上宣纸后的一小团墨，慢慢被晕开吞掉
-  if (p >= 0.15 && p < 0.56) {
-    const t = seg(p, 0.15, 0.56)
-    const r = 9 + 30 * easeOut(t)
-    const a = 0.42 * (1 - t)
+  if (p >= 0.13 && p < 0.62) {
+    const t = seg(p, 0.13, 0.62)
+    const r = 12 + 52 * easeOut(t)
+    const a = 0.55 * Math.pow(1 - t, 1.15)
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
     g.addColorStop(0, `rgba(${INK}, ${a})`)
     g.addColorStop(0.48, `rgba(${INK}, ${a * 0.5})`)
@@ -95,16 +96,42 @@ function draw(ctx, w, h, p) {
     ctx.fill()
   }
 
-  // ④ 墨滴本体：从上方坠向落点，入纸一瞬淡去
-  const fall = seg(p, 0, 0.17)
-  if (fall > 0 && p < 0.3) {
-    const t = easeIn(fall)
-    const yNow = -30 + t * (cy + 30)
-    const fade = 1 - seg(p, 0.17, 0.28)
-    ctx.fillStyle = `rgba(${INK}, ${0.86 * fade * (0.35 + 0.65 * fall)})`
+  // ③b 落点溅开的细小墨环：贴着落点先荡开一圈，很快淡去
+  const splash = seg(p, 0.15, 0.34)
+  if (splash > 0 && splash < 1) {
+    const sr = 14 + 74 * easeOut(splash)
+    ctx.strokeStyle = `rgba(${INK}, ${0.3 * (1 - splash)})`
+    ctx.lineWidth = 2
     ctx.beginPath()
-    ctx.ellipse(cx, yNow, 3.8, 7.2 + (1 - fall) * 3.5, 0, 0, Math.PI * 2)
-    ctx.fill()
+    ctx.arc(cx, cy, sr, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+
+  // ④ 墨滴本体：从上方坠向落点（带一道拖尾），入纸一瞬淡去
+  const fall = seg(p, 0, 0.16)
+  if (fall > 0 && p < 0.28) {
+    const t = easeIn(fall)
+    const yNow = -40 + t * (cy + 40)
+    const fade = 1 - seg(p, 0.14, 0.26)
+    if (fade > 0.01) {
+      const tailLen = 46 + 96 * t
+      const tail = ctx.createLinearGradient(cx, yNow - tailLen, cx, yNow)
+      tail.addColorStop(0, `rgba(${INK}, 0)`)
+      tail.addColorStop(1, `rgba(${INK}, ${0.34 * fade})`)
+      ctx.fillStyle = tail
+      ctx.beginPath()
+      ctx.moveTo(cx - 0.7, yNow - tailLen)
+      ctx.lineTo(cx - 3.2, yNow)
+      ctx.lineTo(cx + 3.2, yNow)
+      ctx.lineTo(cx + 0.7, yNow - tailLen)
+      ctx.closePath()
+      ctx.fill()
+
+      ctx.fillStyle = `rgba(${INK}, ${0.9 * fade * (0.45 + 0.55 * fall)})`
+      ctx.beginPath()
+      ctx.ellipse(cx, yNow, 5.4, 10.5 + (1 - fall) * 4.5, 0, 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
 }
 

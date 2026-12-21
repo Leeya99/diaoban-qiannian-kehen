@@ -150,4 +150,19 @@ A：design.md 第十四节还是 v1.7 口径（11 位本人照片 + 3 位手绘 
 
 **验收（v2.16）**：`npm run check` 全过（数据 2659 + AI 客户端 15 + 转场 13 + 服务端 11）；`npm run build` → `index-B0CCfp6N.js` / `index-Cafr0Zjn.css`；`shot18.mjs`：关于页桌面全文 5275 px、五节齐全、栏目 5 项、跳转不破路由、英文标题 `I Project notes`、390 px 无横溢、0 报错；`shot17.mjs`：五个转场顶部小字中文与英文均正确、0 报错；关于页截图存入 `docs/screenshots/16-about.webp`（1040×3810，165 KB）。文档：`design.md` v2.16（变更记录、层级表、第十四节）、README（关于行、验收 V12/V13、版本、截图）、本记录。
 
+## 九、守艺之人去备注与开场墨晕延长 v2.17（2026-12-21）
+
+**Q：守艺之人每组末尾那行「备注」是什么？为什么要删？**
+A：它是「市级 / 县级 / 州级 / 代际传人」等未列入主档人物的研究记录（如「市级：张永林；原社长陆文彬（级别待核）」），由 `groups[].note` 提供，组末 `.group-note` 渲染。作者反馈这些字出现在成品页里像没做完、看不懂，要求删掉。v2.17 删除 `inheritors.js` 7 组的 `note` 字段、`Inheritors.jsx` 的 `.group-note` 渲染、`ui.js` 的 `inheritors.groupNoteLabel`（中英）与 `content.css` 的 `.group-note*` 样式，`check-data.mjs` 分组必填键去掉 `note`（数据检查项 2659 → 2631）。这些资料仍保留在 `design.md` 附录 A.3 作为研究底稿，站内不再出现。
+
+**Q：首页开篇的墨水进场为什么不明显，怎么改的？**
+A：原 `OpeningBloom.jsx` 总长仅 1.9 s：墨滴小（3.8×7 px）、无拖尾，湿墨边只有 0.36 透明度的一圈细晕，晕开很快（0.16–0.92），肉眼容易错过。v2.17 把它延长到 3.4 s（`DURATION 1900 → 3400`），题名出墨点顺延到 0.42（≈1.43 s）；同时把墨滴放大并加一道渐隐拖尾、落点加细小溅墨环、残墨放大加浓，湿墨边浓度 0.36 → 0.5、从 0.72R 起晕并加宽；墨晕扩散区间改为 0.14–0.94。`prefers-reduced-motion` 下仍是 0.7 s 宣纸蒙版淡出，不播墨滴。跳过按钮、Esc 行为不变。
+
+**踩坑与修复（v2.17）**：
+- 复核脚本首次用 `Page.captureScreenshot` 逐张抓帧，单张耗时长导致采样点全部错位（“120 ms” 实际已到 931 ms）——改为 CDP `Page.startScreencast` 连续帧流，并按 canvas 出现时刻对齐取帧。
+- 无头 Edge 默认 `prefers-reduced-motion: reduce`，抓到的是 0.7 s 蒙版淡出（无 canvas）；需 `Emulation.setEmulatedMedia` 设 `no-preference` 才播完整墨晕。
+- 截图时从 `#/history` 进 `#/inheritors` 会触发仙鹤转场，画面被转场盖住；改为从 `about:blank` 直接打开目标 hash，才拿到无转场的干净版面。
+
+**验收（v2.17）**：`npm run check` 全过（数据 2631 + AI 客户端 15 + 转场 13 + 服务端 11）；`npm run build` → `index-RE5PRKbQ.js` / `index-B38gBZhl.css`；`shot19c.mjs`：守艺之人 7 组 14 卡、`.group-note` 0 处、正文无「备注」及旧备注文字、无横溢、0 报错；`shot19b.mjs` 录屏逐帧目检：墨滴带尾坠落 → 溅墨环与残墨 → 湿墨边推开的墨晕 → 题名逐字出墨 → 约 3.4 s 收净。文档：`design.md` v2.17（变更记录、3.4.5、A.3）、README（版本、检查项数、验收 V14）、本记录。
+
 

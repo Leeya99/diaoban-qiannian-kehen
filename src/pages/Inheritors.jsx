@@ -328,11 +328,6 @@ export default function Inheritors() {
                   </li>
                 ))}
               </ul>
-
-              <p className="group-note">
-                <span className="group-note__label">{t('inheritors.groupNoteLabel')}</span>
-                <span>{pick(g.note, lang)}</span>
-              </p>
             </section>
           )
         })}

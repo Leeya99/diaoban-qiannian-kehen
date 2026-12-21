@@ -1203,35 +1203,6 @@ html[lang="en"] .person-card__works-label {
   letter-spacing: 0.1em;
 }
 
-/* —— 组内备注（市级 / 代际 / 未查到名单等一行小字） —— */
-.group-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-  margin-top: 12px;
-  font-size: 11.5px;
-  line-height: 1.75;
-  color: var(--ink-500);
-}
-
-.group-note::before {
-  content: "";
-  flex: 0 0 18px;
-  height: 1px;
-  align-self: center;
-  background: currentColor;
-  opacity: 0.45;
-}
-
-.group-note__label {
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-500);
-  opacity: 0.9;
-}
-
 /* —— 手绘 SVG 示意形象（PersonPortrait）—— */
 .portrait {
   display: block;

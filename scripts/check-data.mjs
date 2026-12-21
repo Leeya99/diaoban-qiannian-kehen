@@ -155,7 +155,7 @@ const PROJECT_CODES = new Set(['Ⅷ-78', 'Ⅷ-79', 'Ⅷ-80'])
 for (const g of groups) {
   const at = `groups[${g.id}]`
   ok(PROJECT_CODES.has(g.projectCode), `${at}.projectCode 应为 Ⅷ-78 / Ⅷ-79 / Ⅷ-80，实际 ${g.projectCode}`)
-  for (const key of ['projectName', 'region', 'batch', 'note']) checkText(g[key], `${at}.${key}`)
+  for (const key of ['projectName', 'region', 'batch']) checkText(g[key], `${at}.${key}`)
   checkSources(g, at)
   for (const [k, v] of Object.entries(g)) {
     if (['id', 'projectCode', 'source'].includes(k)) continue

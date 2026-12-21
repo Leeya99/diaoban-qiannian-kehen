@@ -1,7 +1,7 @@
 // 守艺之人 · 传承人（按独立项目分组：7 组 / 14 位主档：7 国家级 + 7 省级）
 // 依据 design.md 附录 A.3；文本字段统一 { zh, en }
 // 口径：级别只写「国家级」或「省级」（具体写「江苏省级」等），不用「省部级」
-// 市级 / 县级 / 州级 / 代际传人只写进 group.note，不占主档
+// 市级 / 县级 / 州级 / 代际传人不再以「备注」栏展示，本站只呈现 7 组 / 14 位主档
 // quote 无可靠来源时留空 { zh: '', en: '' }，不编造
 // works：以「；」（英文用 "; "）分隔的条目式代表作，卡片取前 2 项、详情列全；无可核代表作时留空 { zh: '', en: '' }
 // photo：14 位全部有真实照片（已本地化到 public/images/inheritors/，600×600 方图），并写明出处与摄影者；
@@ -15,10 +15,6 @@ export const groups = [
     projectName: { zh: '雕版印刷技艺（江苏扬州）', en: 'Woodblock Printing (Yangzhou, Jiangsu)' },
     region: { zh: '江苏扬州', en: 'Yangzhou, Jiangsu' },
     batch: { zh: '2006 年第一批', en: 'First batch, 2006' },
-    note: {
-      zh: '市级：张永林；原社长陆文彬（级别待核）',
-      en: 'Municipal-level bearer Zhang Yonglin; former director Lu Wenbin (level unverified)',
-    },
     source: ['ihchina', 'provincial'],
   },
   {
@@ -27,7 +23,6 @@ export const groups = [
     projectName: { zh: '雕版印刷技艺（福建连城四堡）', en: 'Woodblock Printing (Sibao, Liancheng, Fujian)' },
     region: { zh: '福建连城四堡', en: 'Sibao, Liancheng, Fujian' },
     batch: { zh: '2008 年第二批', en: 'Second batch, 2008' },
-    note: { zh: '县级：马华骠', en: 'County-level bearer Ma Huabiao' },
     source: ['ihchina', 'provincial'],
   },
   {
@@ -36,10 +31,6 @@ export const groups = [
     projectName: { zh: '雕版印刷技艺（杭州雕版印刷技艺）', en: 'Woodblock Printing (Hangzhou)' },
     region: { zh: '浙江杭州', en: 'Hangzhou, Zhejiang' },
     batch: { zh: '2011 年第三批', en: 'Third batch, 2011' },
-    note: {
-      zh: '市级：黄捷成（黄小建之子）',
-      en: 'Municipal-level bearer Huang Jiecheng (son of Huang Xiaojian)',
-    },
     source: ['ihchina'],
   },
   {
@@ -48,10 +39,6 @@ export const groups = [
     projectName: { zh: '雕版印刷技艺（同仁刻版印刷技艺）', en: 'Woodblock Printing (Tongren block carving and printing)' },
     region: { zh: '青海同仁', en: 'Tongren, Qinghai' },
     batch: { zh: '2011 年第三批', en: 'Third batch, 2011' },
-    note: {
-      zh: '州级：桑杰加（夏吾他之子）',
-      en: 'Prefectural-level bearer Sangjie Jia (son of Xiawu Ta)',
-    },
     source: ['ihchina'],
   },
   {
@@ -60,10 +47,6 @@ export const groups = [
     projectName: { zh: '金陵刻经印刷技艺', en: 'Jinling Sutra Printing and Block-carving Craft' },
     region: { zh: '江苏南京', en: 'Nanjing, Jiangsu' },
     batch: { zh: '2006 年第一批', en: 'First batch, 2006' },
-    note: {
-      zh: '第八代传人：王康（级别待核）',
-      en: 'Eighth-generation bearer Wang Kang (level unverified)',
-    },
     source: ['ihchina'],
   },
   {
@@ -72,10 +55,6 @@ export const groups = [
     projectName: { zh: '德格印经院藏族雕版印刷技艺', en: 'Derge Parkhang Tibetan Woodblock Printing Craft' },
     region: { zh: '四川德格', en: 'Derge, Sichuan' },
     batch: { zh: '2006 年第一批', en: 'First batch, 2006' },
-    note: {
-      zh: '代际传承人：充巴、白玛曲珍、巴拥（级别未查到公开认定）',
-      en: 'Intergenerational bearers Chongba, Baima Quzhen and Bayong (level not publicly confirmed)',
-    },
     source: ['ihchina', 'provincial'],
   },
   {
@@ -84,7 +63,6 @@ export const groups = [
     projectName: { zh: '藏族雕版印刷技艺（波罗古泽刻版制作技艺）', en: 'Tibetan Woodblock Printing Craft (Boluo Guze block carving)' },
     region: { zh: '西藏江达', en: 'Jiangda, Tibet' },
     batch: { zh: '2008 年第二批', en: 'Second batch, 2008' },
-    note: { zh: '未查到公开省级名单', en: 'No public provincial-level list found' },
     source: ['ihchina', 'provincial'],
   },
 ]
